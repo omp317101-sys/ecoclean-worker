@@ -1,651 +1,1025 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eco Clean City - Worker Sanitation Field App</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoClean Worker App - Field Sanitation Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet JS & CSS for Real Live Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Firebase App & Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0F294A; /* Deep Navy backdrop matching reference presentation */
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        ecoGreen: {
-                            50: '#F2FAF4',
-                            100: '#E1F5E6',
-                            500: '#2E7D32',
-                            600: '#1B5E20',
-                            700: '#154A19',
-                            800: '#0E3612',
-                            900: '#08230B'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
+    /* Mobile App Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      height: 100vh;
+      max-height: 850px;
+      background-color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
+    }
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @media (min-width: 450px) {
+      .phone-frame {
+        height: 820px;
+        border-radius: 38px;
+        border: 8px solid #1E293B;
+      }
+    }
 
-    <!-- Leaflet OpenStreetMap -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    /* Custom Scrollbar for inner content */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 95px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar {
+      display: none;
+    }
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    /* Curved Blue Bottom Nav matching Reference UI */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 74px;
+      background: #2563EB;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 12px;
+      box-shadow: 0 -8px 25px rgba(37, 99, 235, 0.25);
+      z-index: 40;
+    }
 
-    <style>
-        html, body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #06170A;
-            color: #1E293B;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-        .leaflet-container {
-            width: 100%;
-            height: 100%;
-            border-radius: 20px;
-            z-index: 1;
-        }
-        .bin-critical-pulse {
-            animation: pulse-ring 1.5s infinite cubic-bezier(0.66, 0, 1);
-        }
-        @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); transform: scale(0.96); }
-            70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); transform: scale(1.05); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(0.96); }
-        }
-        .complaint-pulse {
-            animation: complaint-ring 1.8s infinite cubic-bezier(0.66, 0, 1);
-        }
-        @keyframes complaint-ring {
-            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); transform: scale(0.95); }
-            70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); transform: scale(1.05); }
-            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); transform: scale(0.95); }
-        }
-    </style>
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+      width: 60px;
+      height: 54px;
+    }
+
+    .nav-item.active {
+      color: #FFFFFF;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: #FFFFFF;
+      color: #2563EB;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-14px);
+      box-shadow: 0 6px 15px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Leaflet Map Container Fixes */
+    #liveLeafletMap {
+      width: 100%;
+      height: 290px;
+      z-index: 10;
+    }
+    .leaflet-control-attribution {
+      font-size: 8px !important;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .pulse-marker {
+      position: relative;
+    }
+    .pulse-marker::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: #EF4444;
+      animation: pulse-ring 1.8s infinite;
+      z-index: -1;
+    }
+  </style>
 </head>
-<body class="h-full bg-[#06170A] text-slate-100 antialiased selection:bg-emerald-600 selection:text-white flex justify-center">
+<body>
+
+  <div class="phone-frame">
+    
+    <!-- Top Mobile Status Bar -->
+    <div class="px-6 pt-3 pb-1 flex justify-between items-center text-xs font-bold text-slate-800 bg-white z-20">
+      <span>9:41 AM</span>
+      <div class="w-24 h-5 bg-slate-900 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-full" class="w-4 h-4"></i>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 1: HOME / DISPATCH DASHBOARD ================= -->
+    <div id="screen-home" class="app-scroll px-5 pt-3">
+      
+      <!-- Top Location & Notification Header -->
+      <div class="flex justify-between items-center mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Assigned Ward Sector</p>
+            <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+              Ward 1, Kopargaon <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600"></i>
+            </p>
+          </div>
+        </div>
+        <button onclick="showToast('All telemetry sensors synced with Firebase RTDB')" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 relative">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span class="absolute top-2 right-2.5 w-2 h-2 bg-amber-400 rounded-full border border-blue-600"></span>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative mb-5">
+        <div class="flex items-center bg-slate-100 rounded-2xl px-3.5 py-2.5 border border-slate-200/70">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2.5"></i>
+          <input type="text" id="taskSearch" onkeyup="filterTasks()" placeholder="Search bin ID, street, or ticket..." class="bg-transparent text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none w-full">
+          <button onclick="filterTasks()" class="text-slate-500 hover:text-blue-600">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Categories Grid (Matching Reference 4x2 Circular Light Blue Icons) -->
+      <div class="mb-5">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800">Task Categories</h2>
+          <span id="liveSyncBadge" class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Sync
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-3 text-center">
+          <button onclick="filterCategory('all')" class="flex flex-col items-center group">
+            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-bold text-slate-700 leading-tight">All<br>Tasks</span>
+          </button>
+          <button onclick="filterCategory('complaint')" class="flex flex-col items-center group relative">
+            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <span id="complaintBadgeCount" class="hidden absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+            <span class="text-[10px] font-bold text-slate-700 leading-tight">Citizen<br>Complaints</span>
+          </button>
+          <button onclick="filterCategory('bin')" class="flex flex-col items-center group">
+            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-bold text-slate-700 leading-tight">Smart<br>Bins</span>
+          </button>
+          <button onclick="switchTab('map')" class="flex flex-col items-center group">
+            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+              <i data-lucide="navigation" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-bold text-slate-700 leading-tight">VRP<br>Route</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Royal Blue Promo-Style Shift Banner (Matching Reference 50% Card) -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-500 rounded-3xl p-4 text-white mb-5 relative overflow-hidden shadow-lg shadow-blue-600/25">
+        <div class="relative z-10 w-3/5">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Truck MH-17-T-402</span>
+          <h3 class="text-sm font-extrabold mt-1.5 leading-snug">Optimized Shift Route Ready</h3>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span class="text-2xl font-black">38.2%</span>
+            <span class="text-[11px] font-medium text-blue-100">Fuel Saved</span>
+          </div>
+          <button onclick="switchTab('map')" class="mt-2.5 bg-white text-blue-600 text-[11px] font-extrabold px-4 py-1.5 rounded-full shadow hover:bg-blue-50 transition-all">
+            Start Route
+          </button>
+        </div>
+        <!-- Decorative Sanitation Truck / Worker Vector Badge -->
+        <div class="absolute right-3 bottom-2 w-24 h-24 bg-blue-400/30 rounded-full flex items-center justify-center">
+          <i data-lucide="truck" class="w-12 h-12 text-white"></i>
+        </div>
+      </div>
+
+      <!-- Priority Dispatch List (Matching Reference Worker Cards with Ready/Holiday Pills) -->
+      <div>
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800" id="homeListHeading">Active Complaints & Bins</h2>
+          <button onclick="switchTab('tasks')" class="text-[11px] font-bold text-blue-600 hover:underline">View All</button>
+        </div>
+
+        <div id="taskListContainer" class="space-y-3">
+          <!-- Task Cards injected via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 2: LIVE VRP MAP & TRACKING ================= -->
+    <div id="screen-map" class="app-scroll hidden flex-col">
+      <!-- Header -->
+      <div class="px-5 py-3 flex items-center justify-between bg-white border-b border-slate-100">
+        <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-sm font-extrabold text-slate-800">Live Collection Map</h2>
+        <button onclick="recenterTruckGPS()" class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full flex items-center gap-1 hover:bg-emerald-100">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> GPS Live
+        </button>
+      </div>
+
+      <!-- Real Interactive Leaflet Map Canvas -->
+      <div class="relative w-full border-b border-slate-200">
+        <div id="liveLeafletMap"></div>
+        <button onclick="openExternalGoogleMaps()" class="absolute bottom-3 right-3 z-20 bg-white/95 backdrop-blur text-blue-600 border border-blue-200 shadow-lg px-3 py-1.5 rounded-full text-[10px] font-extrabold flex items-center gap-1.5 hover:bg-blue-600 hover:text-white transition-all">
+          <i data-lucide="navigation" class="w-3 h-3"></i> Google Maps Nav
+        </button>
+      </div>
+
+      <!-- Bottom Route Progress Sheet -->
+      <div class="p-5 bg-white flex-1">
+        <div class="flex justify-between items-start mb-3">
+          <div class="pr-2">
+            <span id="mapTaskBadge" class="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider">ACTIVE TARGET</span>
+            <h3 class="text-sm font-extrabold text-slate-800" id="mapTaskTitle">Loading Active Target...</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5" id="mapTaskSub">Select any task or tap map pin to route</p>
+          </div>
+          <span class="bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shrink-0">On the way</span>
+        </div>
+
+        <!-- Dispatcher Contact Row -->
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-xs">
+              HK
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">Ward Control Desk</p>
+              <p class="text-[10px] text-slate-400">Kopargaon Municipal Council</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="showToast('Calling Ward Dispatch Supervisor...')" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="showToast('Opening Dispatch Chat...')" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Visual Progress Bar (Matching Reference Stepper) -->
+        <div class="mb-5 px-2">
+          <div class="flex items-center justify-between relative">
+            <div class="absolute left-0 right-0 top-2.5 h-0.5 bg-blue-200 -z-0"></div>
+            <div class="flex flex-col items-center z-10">
+              <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3"></i>
+              </div>
+              <span class="text-[10px] font-bold text-blue-600 mt-1">On the Way</span>
+            </div>
+            <div class="flex flex-col items-center z-10">
+              <div class="w-5 h-5 rounded-full bg-white border-2 border-blue-600 flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-blue-600"></div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-700 mt-1">Arrived</span>
+            </div>
+            <div class="flex flex-col items-center z-10">
+              <div class="w-5 h-5 rounded-full bg-white border-2 border-slate-300"></div>
+              <span class="text-[10px] font-semibold text-slate-400 mt-1">Cleaned</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="mapCompleteBtn" onclick="openActiveMapTaskProof()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4"></i> Upload Cleanup Proof & Complete
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 3: ALL TASKS & PROOF VERIFICATION ================= -->
+    <div id="screen-tasks" class="app-scroll hidden px-5 pt-3">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-sm font-extrabold text-slate-800">Complaints & Shift Manifest</h2>
+        <span class="text-xs font-bold text-blue-600" id="completedCounter">0/0 Done</span>
+      </div>
+
+      <!-- Summary Detail Card (Matching Reference Payment/Summary Sheet) -->
+      <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 mb-4">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="text-slate-500 font-medium">Shift Date</span>
+          <span class="font-bold text-slate-800">Today, Live Shift</span>
+        </div>
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="text-slate-500 font-medium">Live Citizen Complaints</span>
+          <span class="font-bold text-blue-600" id="manifestComplaintCount">0 Tickets</span>
+        </div>
+        <div class="flex justify-between items-center text-xs pt-1.5 border-t border-blue-200/60">
+          <span class="text-slate-700 font-bold">Total Active Queue</span>
+          <span class="font-extrabold text-emerald-600" id="manifestTotalQueue">0 Spots</span>
+        </div>
+      </div>
+
+      <!-- Filter Pills inside Manifest -->
+      <div class="flex gap-2 mb-3">
+        <button onclick="filterCategory('all')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white">All</button>
+        <button onclick="filterCategory('complaint')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-600">Complaints</button>
+        <button onclick="filterCategory('bin')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-600">Smart Bins</button>
+      </div>
+
+      <div id="fullManifestList" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 4: WORKER PROFILE ================= -->
+    <div id="screen-profile" class="app-scroll hidden px-5 pt-4">
+      <h2 class="text-base font-extrabold text-slate-800 text-center mb-5">Sanitation Crew Profile</h2>
+
+      <div class="flex flex-col items-center bg-blue-50/60 border border-blue-100 rounded-3xl p-5 mb-5">
+        <div class="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center text-2xl font-black shadow-md mb-3">
+          RS
+        </div>
+        <h3 class="text-base font-extrabold text-slate-800">Raju Shinde</h3>
+        <p class="text-xs text-slate-500 font-medium">Senior Sanitation Driver • ID: KMC-W-104</p>
+        <div class="flex items-center gap-1 mt-2 bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full text-[11px] font-bold">
+          <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> 4.9 Rating (142 Cleanups)
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-semibold">Assigned Vehicle</span>
+          <span class="font-extrabold text-slate-800">MH-17-T-402 (Compactor)</span>
+        </div>
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-semibold">Duty Status</span>
+          <span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">On Duty • Active</span>
+        </div>
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-semibold">Department</span>
+          <span class="font-bold text-slate-800">Kopargaon Municipal Council</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CAMERA PROOF MODAL ================= -->
+    <div id="proofModal" class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-end">
+      <div class="bg-white w-full rounded-t-3xl p-5 max-h-[90%] overflow-y-auto">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-sm font-extrabold text-slate-800">Cleanup Verification Proof</h3>
+          <button onclick="closeProofModal()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-3">
+          Verify cleanup for <strong id="modalTargetName" class="text-slate-800">BIN-101</strong> to sync completion to Firebase & Citizen Portal.
+        </p>
+
+        <!-- Citizen Before Photo Preview (Shown if complaint has a beforeImage) -->
+        <div id="beforePhotoSection" class="hidden mb-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+          <span class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1.5">Citizen Reported "Before" Photo:</span>
+          <img id="citizenBeforeImg" src="" alt="Citizen Complaint Photo" class="w-full h-28 object-cover rounded-xl border border-slate-200">
+        </div>
+
+        <!-- Real Device Camera / File Input -->
+        <input type="file" id="realCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleRealPhotoUpload(event)">
+
+        <!-- Camera Viewfinder / Photo Preview -->
+        <div id="cameraBox" onclick="triggerCameraCapture()" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-2xl h-36 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50 transition-all mb-4 overflow-hidden relative">
+          <div id="cameraPlaceholder" class="text-center p-3">
+            <div class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center mx-auto mb-2 shadow">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <span class="text-xs font-bold text-blue-600">Tap to Open Camera & Snap Clean Site</span>
+            <span class="block text-[10px] text-slate-400 mt-0.5">Auto-compressed (~80 KB) for Firebase RTDB</span>
+          </div>
+          <img id="capturedAfterImg" src="" alt="Cleaned Site Proof" class="hidden w-full h-full object-cover">
+          <div id="capturedBadge" class="hidden absolute bottom-2 left-2 right-2 bg-emerald-600/95 text-white text-[10px] font-bold px-3 py-1 rounded-xl flex items-center justify-center gap-1.5 shadow">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Clean Site Proof Ready (Tap to Retake)
+          </div>
+        </div>
+
+        <button id="submitProofBtn" disabled onclick="confirmTaskCleared()" class="w-full bg-slate-300 text-slate-500 font-bold text-xs py-3.5 rounded-2xl transition-all">
+          Upload Proof & Mark Cleared
+        </button>
+      </div>
+    </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-xs w-full p-3.5 rounded-2xl shadow-2xl text-xs font-bold text-center border transition-all pointer-events-none"></div>
-
-    <!-- HARDWARE CAMERA VIEWFINDER MODAL -->
-    <div id="cameraModal" class="fixed inset-0 z-50 bg-black/95 hidden flex flex-col justify-between p-4 max-w-md mx-auto">
-        <div class="flex items-center justify-between py-2 border-b border-white/10">
-            <span class="text-xs font-black uppercase text-emerald-400 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Live Sanitation Camera
-            </span>
-            <button type="button" onclick="closeHardwareCamera()" class="w-8 h-8 rounded-full bg-white/10 text-white font-black text-sm flex items-center justify-center">✕</button>
-        </div>
-
-        <div class="relative w-full h-[65%] rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-emerald-500/30">
-            <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
-            <div class="absolute inset-0 border-2 border-dashed border-emerald-400/40 rounded-2xl pointer-events-none m-4"></div>
-            <span class="absolute bottom-3 text-[10px] font-mono text-emerald-300 bg-black/60 px-2 py-0.5 rounded-full">Align cleaned site inside frame</span>
-        </div>
-
-        <canvas id="cameraCanvas" class="hidden"></canvas>
-
-        <div class="flex flex-col gap-2 pt-2">
-            <button type="button" onclick="captureHardwareFrame()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-ecoGreen-600 hover:from-emerald-500 text-white font-black rounded-2xl shadow-xl text-xs uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-2">
-                <span class="text-base">📸</span>
-                <span>Snap Cleaned Proof Photo</span>
-            </button>
-            <button type="button" onclick="closeHardwareCamera()" class="w-full py-2 bg-white/10 text-slate-300 font-bold rounded-xl text-xs">
-                Cancel
-            </button>
-        </div>
+    <div id="toastBanner" class="hidden absolute top-12 left-4 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl z-50 flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-blue-400 shrink-0"></i>
+      <span id="toastText">Notification message</span>
     </div>
 
-    <!-- Hidden Fallback Global Input for Mobile Gallery/Camera -->
-    <input type="file" id="globalFallbackFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleFallbackFileSelected(event)">
+    <!-- ================= CURVED ROYAL BLUE BOTTOM NAVIGATION ================= -->
+    <nav class="bottom-nav">
+      <div onclick="switchTab('home')" id="nav-home" class="nav-item active">
+        <div class="nav-icon-wrap">
+          <i data-lucide="home" class="w-5 h-5"></i>
+        </div>
+        <span class="mt-0.5">Home</span>
+      </div>
+      <div onclick="switchTab('tasks')" id="nav-tasks" class="nav-item">
+        <div class="nav-icon-wrap">
+          <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        </div>
+        <span class="mt-0.5">Tasks</span>
+      </div>
+      <div onclick="switchTab('map')" id="nav-map" class="nav-item">
+        <div class="nav-icon-wrap">
+          <i data-lucide="map" class="w-5 h-5"></i>
+        </div>
+        <span class="mt-0.5">Route</span>
+      </div>
+      <div onclick="switchTab('profile')" id="nav-profile" class="nav-item">
+        <div class="nav-icon-wrap">
+          <i data-lucide="user" class="w-5 h-5"></i>
+        </div>
+        <span class="mt-0.5">Profile</span>
+      </div>
+    </nav>
 
-    <div class="w-full max-w-md h-full min-h-screen bg-[#0A1D0E] shadow-2xl relative flex flex-col overflow-x-hidden border-x border-emerald-950/40">
+  </div>
 
-        <!-- Header -->
-        <header class="bg-gradient-to-r from-[#08230B] via-[#154A19] to-[#08230B] text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-lg border-b border-emerald-500/20">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-white p-0.5 border border-emerald-400/40 flex items-center justify-center overflow-hidden">
-                    <img src="logo.png" onerror="this.onerror=null; this.src='https://api.iconify.design/fluent-emoji:wastebasket.svg';" class="w-full h-full object-contain">
-                </div>
-                <div>
-                    <h1 class="font-extrabold text-sm leading-tight flex items-center gap-1.5">
-                        Sanitation Crew
-                        <span class="text-[8px] bg-emerald-400/20 text-emerald-300 px-1.5 py-0.2 rounded border border-emerald-400/30">Field Unit</span>
-                    </h1>
-                    <p class="text-[9px] text-emerald-300/80 uppercase font-bold tracking-wider">Field Operative • City Sector</p>
-                </div>
-            </div>
+  <script>
+    // ================= 1. FIREBASE REALTIME DATABASE INIT =================
+    const firebaseConfig = {
+      databaseURL: "https://ecoclean-35b65-default-rtdb.firebaseio.com"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
 
-            <div class="flex items-center gap-2">
-                <span class="text-[10px] font-black bg-emerald-950 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    GPS Active
-                </span>
-            </div>
-        </header>
+    // Default Kopargaon Depot / Truck GPS Coordinates
+    let truckCoords = [19.8885, 74.4765];
+    let leafletMap = null;
+    let mapMarkersLayer = null;
+    let routePolyline = null;
+    let selectedMapTask = null;
 
-        <!-- Main Content -->
-        <main class="flex-1 p-4 space-y-4 overflow-y-auto pb-10">
+    // Fallback initial tasks in case Firebase has no live entries yet
+    const fallbackTasks = [
+      {
+        id: 'BIN-101',
+        firebaseKey: 'BIN-101',
+        source: 'dustbin',
+        title: 'Central Market North Gate',
+        type: 'bin',
+        fillLevel: 88,
+        odour: 'High Odour (420 PPM)',
+        coords: [19.8915, 74.4789],
+        beforeImage: '',
+        status: 'Ready',
+        completed: false
+      },
+      {
+        id: 'KP-4821',
+        firebaseKey: 'KP-4821',
+        source: 'complaint',
+        title: 'Station Road Vegetable Corner',
+        type: 'complaint',
+        fillLevel: 95,
+        odour: 'Gemini AI: 98% Verified Waste',
+        coords: [19.8938, 74.4812],
+        beforeImage: '',
+        status: 'Ready',
+        completed: false
+      }
+    ];
 
-            <!-- Field Map Card -->
-            <div class="bg-[#0D2411] border border-emerald-950/80 rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-xs font-black uppercase text-white flex items-center gap-1.5">
-                            <span>🗺️</span> Assigned Route & Bins
-                        </h2>
-                        <p class="text-[10px] text-slate-400">Tap any marker to view task info</p>
-                    </div>
+    let liveBins = [];
+    let liveComplaints = [];
+    let tasks = [...fallbackTasks];
+    let activeModalTaskId = null;
+    let capturedCompressedBase64 = null;
 
-                    <!-- Legend -->
-                    <div class="flex items-center gap-2 text-[9px] font-bold px-2.5 py-1 bg-[#08180B] rounded-xl border border-emerald-950">
-                        <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Normal</span>
-                        <span class="flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Overflow</span>
-                        <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-600"></span> Grievance</span>
-                    </div>
-                </div>
+    // ================= 2. REALTIME FIREBASE LISTENERS =================
+    function initFirebaseSync() {
+      // Listen to Citizen Complaints in Real Time
+      db.ref('complaints').on('value', (snapshot) => {
+        const data = snapshot.val();
+        liveComplaints = [];
+        if (data) {
+          Object.keys(data).forEach((key) => {
+            const item = data[key];
+            const isResolved = (item.status || '').toLowerCase() === 'resolved' || (item.status || '').toLowerCase() === 'cleared';
+            const lat = item.lat || (Array.isArray(item.coords) ? item.coords[0] : 19.8925);
+            const lng = item.lng || (Array.isArray(item.coords) ? item.coords[1] : 74.4798);
 
-                <div class="h-60 w-full rounded-2xl overflow-hidden border border-emerald-950 relative shadow-inner">
-                    <div id="workerRouteMap" class="w-full h-full"></div>
-                </div>
-            </div>
-
-            <!-- Active Cleanup Queue with Live Camera Upload -->
-            <div class="bg-[#0D2411] border border-emerald-950/80 rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between border-b border-emerald-950 pb-2">
-                    <div>
-                        <h3 class="text-xs font-black uppercase text-white flex items-center gap-1.5">
-                            <span>🚛</span> Active Cleanup Dispatches
-                        </h3>
-                        <p class="text-[10px] text-slate-400">Mandatory clean photo required to close ticket</p>
-                    </div>
-                    <span id="activeTasksBadge" class="text-[10px] font-black bg-rose-950 text-rose-300 px-2 py-0.5 rounded-full border border-rose-500/30">
-                        0 Tasks
-                    </span>
-                </div>
-
-                <div id="workerTaskList" class="space-y-3">
-                    <div class="text-center py-6 text-xs text-slate-500">Synchronizing field tasks...</div>
-                </div>
-            </div>
-
-            <!-- Resolved History -->
-            <div class="bg-[#0D2411] border border-emerald-950/80 rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between border-b border-emerald-950 pb-2">
-                    <h3 class="text-xs font-black uppercase text-slate-300 flex items-center gap-1.5">
-                        <span>✓</span> Recently Cleared Tasks
-                    </h3>
-                    <span id="resolvedTasksBadge" class="text-[10px] font-black bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                        0 Cleared
-                    </span>
-                </div>
-
-                <div id="workerResolvedList" class="space-y-2"></div>
-            </div>
-        </main>
-    </div>
-
-    <!-- SCRIPT & FIREBASE -->
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDmm0D5e4jtjMb470bjb6_pqe__uGt6Xkc",
-            authDomain: "ecoclean-35b65.firebaseapp.com",
-            databaseURL: "https://ecoclean-35b65-default-rtdb.firebaseio.com",
-            projectId: "ecoclean-35b65",
-            storageBucket: "ecoclean-35b65.firebasestorage.app",
-            messagingSenderId: "93996665345",
-            appId: "1:93996665345:web:a4819f70f2ae2ba9fece00"
-        };
-
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
-        const CITY_CENTER = [19.8915, 74.4789];
-        let mapInstance = null;
-        let mapMarkers = {};
-        let allComplaints = [];
-        
-        const stagedAfterPhotos = {};
-        let activeCameraTicketId = null;
-        let mediaStream = null;
-
-        function cleanDisplayLabel(str) {
-            if (!str) return 'City Sector Spot';
-            return String(str)
-                .replace(/\(?\s*Shivaji\s*Chowk\s*\)?/gi, '')
-                .replace(/\(?\s*-?\d{1,3}\.\d+[\s,]+-?\d{1,3}\.\d+\s*\)?/gi, '')
-                .replace(/\b\d{2}\.\d{3,}\b/gi, '')
-                .replace(/\b[6-9]\d{9}\b/gi, '')
-                .replace(/\b\d{10}\b/gi, '')
-                .replace(/\(\s*\)/g, '')
-                .replace(/Spot\s*\(\s*\)/gi, 'City Sector Spot')
-                .replace(/\s{2,}/g, ' ')
-                .trim() || 'City Sector Spot';
-        }
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xs w-full p-3.5 rounded-2xl shadow-2xl text-xs font-bold text-center border transition-all ${
-                isError ? 'bg-rose-900 text-white border-rose-500/50' : 'bg-emerald-900 text-white border-emerald-500/50'
-            }`;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3500);
-        }
-
-        function initWorkerMap() {
-            if (!mapInstance) {
-                mapInstance = L.map('workerRouteMap', {
-                    zoomControl: true,
-                    scrollWheelZoom: true
-                }).setView(CITY_CENTER, 15);
-
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapInstance);
-            }
-        }
-
-        // ================= HARDWARE CAMERA ENGINE =================
-        async function openHardwareCamera(ticketId) {
-            activeCameraTicketId = ticketId;
-
-            // Attempt direct hardware access via getUserMedia (rear lens preferred)
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                try {
-                    const constraints = {
-                        video: {
-                            facingMode: { ideal: "environment" },
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 }
-                        },
-                        audio: false
-                    };
-                    mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-                    const videoEl = document.getElementById('cameraVideo');
-                    videoEl.srcObject = mediaStream;
-                    document.getElementById('cameraModal').classList.remove('hidden');
-                    return;
-                } catch (err) {
-                    console.warn("Hardware camera permission blocked or unavailable, falling back to native file picker:", err);
-                }
-            }
-
-            // Fallback for browsers with strict iframe or non-https restrictions
-            triggerFallbackPicker(ticketId);
-        }
-
-        function triggerFallbackPicker(ticketId) {
-            activeCameraTicketId = ticketId;
-            const input = document.getElementById('globalFallbackFileInput');
-            input.value = "";
-            input.click();
-        }
-
-        function handleFallbackFileSelected(event) {
-            const file = event.target.files[0];
-            if (!file || !activeCameraTicketId) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                applyStagedPhoto(activeCameraTicketId, e.target.result);
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function captureHardwareFrame() {
-            const video = document.getElementById('cameraVideo');
-            const canvas = document.getElementById('cameraCanvas');
-            if (!video || !activeCameraTicketId) return;
-
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 480;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-            const base64Data = canvas.toDataURL('image/jpeg', 0.82);
-            applyStagedPhoto(activeCameraTicketId, base64Data);
-            closeHardwareCamera();
-        }
-
-        function closeHardwareCamera() {
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-            }
-            document.getElementById('cameraModal').classList.add('hidden');
-        }
-
-        function applyStagedPhoto(ticketId, photoBase64) {
-            stagedAfterPhotos[ticketId] = photoBase64;
-
-            const previewImg = document.getElementById(`afterPreviewImg_${ticketId}`);
-            const previewWrapper = document.getElementById(`afterPreviewWrapper_${ticketId}`);
-            const uploadPrompt = document.getElementById(`afterUploadPrompt_${ticketId}`);
-            const submitBtn = document.getElementById(`resolveBtn_${ticketId}`);
-
-            if (previewImg && previewWrapper && uploadPrompt && submitBtn) {
-                previewImg.src = photoBase64;
-                previewWrapper.classList.remove('hidden');
-                uploadPrompt.classList.add('hidden');
-
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                submitBtn.classList.add('hover:bg-emerald-600');
-                submitBtn.innerText = "✓ Upload Proof & Mark Cleared";
-            }
-            showToast("📸 Photo captured! Ready for verification.");
-        }
-
-        function removeStagedAfterPhoto(ticketId) {
-            delete stagedAfterPhotos[ticketId];
-            const previewWrapper = document.getElementById(`afterPreviewWrapper_${ticketId}`);
-            const uploadPrompt = document.getElementById(`afterUploadPrompt_${ticketId}`);
-            const submitBtn = document.getElementById(`resolveBtn_${ticketId}`);
-
-            if (previewWrapper && uploadPrompt && submitBtn) {
-                previewWrapper.classList.add('hidden');
-                uploadPrompt.classList.remove('hidden');
-                submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                submitBtn.innerText = "⚠️ Capture Photo to Resolve";
-            }
-        }
-
-        // ================= DUSTBINS RENDERING =================
-        function renderDustbins(dustbinData) {
-            if (!mapInstance || !dustbinData) return;
-
-            Object.keys(dustbinData).forEach((binId) => {
-                const bin = dustbinData[binId];
-                const lat = bin.lat || (bin.coords && bin.coords[0]);
-                const lng = bin.lng || (bin.coords && bin.coords[1]);
-                if (!lat || !lng) return;
-
-                const fill = parseInt(bin.fillLevel) || 0;
-                const isCritical = fill >= 80;
-                const isModerate = fill >= 50 && fill < 80;
-
-                let badgeColor = "#10b981";
-                let statusLabel = "Available Space";
-                if (isCritical) {
-                    badgeColor = "#ef4444";
-                    statusLabel = "Full - Empty Needed";
-                } else if (isModerate) {
-                    badgeColor = "#f59e0b";
-                    statusLabel = "Moderate Level";
-                }
-
-                if (mapMarkers['bin_' + binId]) {
-                    mapInstance.removeLayer(mapMarkers['bin_' + binId]);
-                }
-
-                const binHtml = `
-                    <div class="relative flex flex-col items-center">
-                        <div class="w-8 h-8 rounded-xl ${isCritical ? 'bin-critical-pulse bg-rose-600' : (isModerate ? 'bg-amber-500' : 'bg-emerald-600')} border-2 border-white text-white flex items-center justify-center text-xs font-black shadow-lg cursor-pointer">
-                            🗑️
-                        </div>
-                        <span class="text-[9px] font-black font-mono text-white px-1.5 py-0.2 rounded-full mt-0.5 shadow ${isCritical ? 'bg-rose-700' : (isModerate ? 'bg-amber-600' : 'bg-emerald-700')}">
-                            ${fill}%
-                        </span>
-                    </div>
-                `;
-
-                const binIcon = L.divIcon({
-                    html: binHtml,
-                    className: '',
-                    iconSize: [34, 46],
-                    iconAnchor: [17, 23]
-                });
-
-                const cleanName = cleanDisplayLabel(bin.name || 'Smart Bin');
-                const marker = L.marker([lat, lng], { icon: binIcon }).addTo(mapInstance);
-
-                marker.bindPopup(`
-                    <div class="p-2.5 max-w-[210px] font-sans text-slate-900 space-y-1.5">
-                        <div class="flex items-center justify-between border-b pb-1">
-                            <span class="font-mono font-bold text-[10px] text-slate-500">${binId}</span>
-                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full text-white" style="background-color: ${badgeColor};">
-                                ${statusLabel}
-                            </span>
-                        </div>
-                        <h4 class="font-extrabold text-xs text-slate-900 leading-tight">${cleanName}</h4>
-                        
-                        <div class="space-y-0.5 pt-1">
-                            <div class="flex justify-between text-[10px] font-bold text-slate-600">
-                                <span>Capacity</span>
-                                <span style="color: ${badgeColor}">${fill}% Full</span>
-                            </div>
-                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                                <div class="h-full transition-all duration-500" style="width: ${fill}%; background-color: ${badgeColor}"></div>
-                            </div>
-                        </div>
-
-                        <div class="text-[10px] text-slate-600 space-y-0.5 pt-1 border-t">
-                            <p>🌡️ Temp: <b>${bin.temperature || '31'} °C</b></p>
-                            <p>💨 Odour: <b>${bin.odourStatus || 'Normal'}</b></p>
-                        </div>
-
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" class="block text-center mt-1.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] font-extrabold shadow">
-                            🧭 Navigate to Bin
-                        </a>
-                    </div>
-                `);
-
-                mapMarkers['bin_' + binId] = marker;
+            liveComplaints.push({
+              id: item.id || key,
+              firebaseKey: key,
+              source: 'complaint',
+              title: item.landmark || item.comment || `Citizen Report (${key})`,
+              citizenName: item.citizenName || 'Resident',
+              type: 'complaint',
+              fillLevel: isResolved ? 0 : 95,
+              odour: item.geminiVerdict || 'Gemini AI Verified Waste',
+              coords: [parseFloat(lat), parseFloat(lng)],
+              beforeImage: item.beforeImage || '',
+              status: isResolved ? 'Cleared' : 'Ready',
+              completed: isResolved
             });
+          });
         }
+        mergeAndRenderAllData();
+      }, (err) => {
+        console.warn("Firebase complaints read warning:", err);
+      });
 
-        // ================= COMPLAINTS RENDERING =================
-        function renderComplaints(complaintsData) {
-            if (!mapInstance || !complaintsData) return;
+      // Listen to Smart Dustbins Telemetry in Real Time
+      db.ref('dustbins').on('value', (snapshot) => {
+        const data = snapshot.val();
+        liveBins = [];
+        if (data) {
+          Object.keys(data).forEach((key) => {
+            const bin = data[key];
+            const fill = parseInt(bin.fillLevel || 0, 10);
+            const isHighOdour = (bin.odourStatus || '').toLowerCase().includes('high') || (bin.odourLevel || 0) > 300;
+            const lat = bin.lat || (Array.isArray(bin.coords) ? bin.coords[0] : 19.8905);
+            const lng = bin.lng || (Array.isArray(bin.coords) ? bin.coords[1] : 74.4775);
 
-            allComplaints = Object.values(complaintsData).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-            const taskListEl = document.getElementById('workerTaskList');
-            const resolvedListEl = document.getElementById('workerResolvedList');
-            taskListEl.innerHTML = "";
-            resolvedListEl.innerHTML = "";
-
-            let pendingCount = 0;
-            let resolvedCount = 0;
-
-            allComplaints.forEach((item) => {
-                const lat = item.coords ? item.coords[0] : null;
-                const lng = item.coords ? item.coords[1] : null;
-
-                const cleanLandmark = cleanDisplayLabel(item.landmark);
-                const cleanComment = cleanDisplayLabel(item.comment);
-
-                if (item.status !== 'Resolved') {
-                    pendingCount++;
-
-                    // Map pin
-                    if (lat && lng) {
-                        if (mapMarkers['comp_' + item.id]) {
-                            mapInstance.removeLayer(mapMarkers['comp_' + item.id]);
-                        }
-
-                        const compIconHtml = `
-                            <div class="relative flex flex-col items-center complaint-pulse">
-                                <div class="w-8 h-8 rounded-full bg-amber-600 border-2 border-white text-white flex items-center justify-center text-xs font-black shadow-lg cursor-pointer">
-                                    📢
-                                </div>
-                            </div>
-                        `;
-
-                        const compIcon = L.divIcon({
-                            html: compIconHtml,
-                            className: '',
-                            iconSize: [32, 32],
-                            iconAnchor: [16, 16]
-                        });
-
-                        const marker = L.marker([lat, lng], { icon: compIcon }).addTo(mapInstance);
-
-                        marker.bindPopup(`
-                            <div class="p-2.5 max-w-[210px] font-sans text-slate-900 space-y-1.5">
-                                <div class="flex items-center justify-between border-b pb-1">
-                                    <span class="font-mono font-bold text-[10px] text-slate-500">${item.id}</span>
-                                    <span class="text-[9px] font-black px-2 py-0.5 rounded-full text-white bg-amber-600">
-                                        Assigned Spot
-                                    </span>
-                                </div>
-                                <h4 class="font-extrabold text-xs text-slate-900 leading-tight">${cleanLandmark}</h4>
-                                <p class="text-[10px] text-slate-600 line-clamp-2">${cleanComment}</p>
-                                
-                                <div class="pt-1 border-t flex flex-col gap-1">
-                                    <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" class="block text-center py-1 bg-slate-800 text-white rounded text-[10px] font-extrabold">
-                                        🧭 Navigate to Spot
-                                    </a>
-                                </div>
-                            </div>
-                        `);
-
-                        mapMarkers['comp_' + item.id] = marker;
-                    }
-
-                    // Render Task Card
-                    const taskCard = document.createElement('div');
-                    taskCard.className = "p-3.5 rounded-2xl bg-[#08180B] border border-emerald-950 space-y-3 text-xs";
-                    
-                    const hasStagedPhoto = stagedAfterPhotos[item.id];
-
-                    taskCard.innerHTML = `
-                        <div class="flex items-start justify-between gap-2 border-b border-emerald-950/60 pb-2">
-                            <div>
-                                <span class="text-[10px] font-mono font-black text-slate-400">${item.id}</span>
-                                <h4 class="font-extrabold text-white text-xs mt-0.5">${cleanLandmark}</h4>
-                            </div>
-                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-500/30">
-                                Action Required
-                            </span>
-                        </div>
-
-                        <!-- Before & After Comparison -->
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div class="space-y-1">
-                                <span class="text-[9px] font-black uppercase text-rose-400 block">Reported Garbage</span>
-                                <img src="${item.beforeImage}" class="w-full h-24 rounded-xl object-cover border border-emerald-900 shadow">
-                            </div>
-
-                            <div class="space-y-1">
-                                <span class="text-[9px] font-black uppercase text-emerald-400 block">Cleaned Proof</span>
-                                
-                                <!-- Trigger Buttons Container -->
-                                <div id="afterUploadPrompt_${item.id}" class="${hasStagedPhoto ? 'hidden' : ''} flex flex-col gap-1.5 h-24">
-                                    <button type="button" onclick="openHardwareCamera('${item.id}')" class="flex-1 w-full border border-emerald-500/60 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 flex flex-col items-center justify-center text-center p-1 active:scale-95 transition-all">
-                                        <span class="text-lg">📸</span>
-                                        <span class="text-[9px] font-black text-emerald-300">Open Camera</span>
-                                    </button>
-                                    <button type="button" onclick="triggerFallbackPicker('${item.id}')" class="py-1 w-full rounded-lg bg-black/40 border border-emerald-950 text-[9px] font-bold text-slate-400 hover:text-white">
-                                        Upload File
-                                    </button>
-                                </div>
-
-                                <!-- Staged Preview Box -->
-                                <div id="afterPreviewWrapper_${item.id}" class="${hasStagedPhoto ? '' : 'hidden'} relative w-full h-24 rounded-xl overflow-hidden border-2 border-emerald-500 shadow">
-                                    <img id="afterPreviewImg_${item.id}" src="${hasStagedPhoto || ''}" class="w-full h-full object-cover">
-                                    <button type="button" onclick="removeStagedAfterPhoto('${item.id}')" class="absolute top-1 right-1 bg-black/70 text-white w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center">✕</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p class="text-[11px] text-slate-300">${cleanComment}</p>
-
-                        <!-- Action Bar -->
-                        <div class="pt-2 border-t border-emerald-950/60 flex items-center gap-2">
-                            <button id="resolveBtn_${item.id}" onclick="submitTaskCompletion('${item.id}')" ${hasStagedPhoto ? '' : 'disabled'} class="flex-1 py-2.5 rounded-xl text-xs font-black shadow active:scale-95 transition-all bg-emerald-700 text-white ${hasStagedPhoto ? 'hover:bg-emerald-600' : 'opacity-50 cursor-not-allowed'}">
-                                ${hasStagedPhoto ? '✓ Upload Proof & Mark Cleared' : '⚠️ Capture Photo to Resolve'}
-                            </button>
-                            ${lat && lng ? `
-                                <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1 active:scale-95 transition-all">
-                                    <span>🧭</span> Nav
-                                </a>
-                            ` : ''}
-                        </div>
-                    `;
-                    taskListEl.appendChild(taskCard);
-
-                } else {
-                    resolvedCount++;
-
-                    if (mapMarkers['comp_' + item.id]) {
-                        mapInstance.removeLayer(mapMarkers['comp_' + item.id]);
-                        delete mapMarkers['comp_' + item.id];
-                    }
-
-                    const resolvedCard = document.createElement('div');
-                    resolvedCard.className = "p-2.5 rounded-xl bg-[#08180B]/60 border border-emerald-950/40 flex items-center justify-between text-xs";
-                    resolvedCard.innerHTML = `
-                        <div class="flex items-center gap-2">
-                            ${item.afterImage ? `<img src="${item.afterImage}" class="w-9 h-9 rounded-lg object-cover border border-emerald-600">` : ''}
-                            <div>
-                                <span class="text-[9px] font-mono text-slate-400">${item.id}</span>
-                                <h5 class="font-bold text-slate-300 text-xs">${cleanLandmark}</h5>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-black text-emerald-400">✓ Completed</span>
-                    `;
-                    resolvedListEl.appendChild(resolvedCard);
-                }
-            });
-
-            if (pendingCount === 0) {
-                taskListEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">🎉 All assigned sector complaints are cleared!</div>`;
+            // Show bins that need pickup (>= 50% full) or recently cleared
+            if (fill >= 40 || bin.recentlyCleared) {
+              liveBins.push({
+                id: bin.id || key,
+                firebaseKey: key,
+                source: 'dustbin',
+                title: bin.name || `Smart Bin ${key}`,
+                type: isHighOdour ? 'odour' : 'bin',
+                fillLevel: fill,
+                odour: `${bin.odourStatus || 'Normal'} (${bin.odourLevel || 120} PPM)`,
+                coords: [parseFloat(lat), parseFloat(lng)],
+                beforeImage: '',
+                status: fill < 20 ? 'Cleared' : 'Ready',
+                completed: fill < 20
+              });
             }
-
-            document.getElementById('activeTasksBadge').innerText = `${pendingCount} Tasks`;
-            document.getElementById('resolvedTasksBadge').innerText = `${resolvedCount} Cleared`;
+          });
         }
+        mergeAndRenderAllData();
+      });
+    }
 
-        // Push After-Image & Status Update to Firebase Realtime Database
-        function submitTaskCompletion(id) {
-            const photoData = stagedAfterPhotos[id];
-            if (!photoData) {
-                showToast("📸 Cleaning photo proof is required before resolving!", true);
-                return;
-            }
+    function mergeAndRenderAllData() {
+      const combined = [...liveComplaints, ...liveBins];
+      if (combined.length > 0) {
+        // Sort uncompleted tasks first, highest fill/priority at top
+        tasks = combined.sort((a, b) => (a.completed === b.completed ? b.fillLevel - a.fillLevel : a.completed ? 1 : -1));
+      } else {
+        tasks = [...fallbackTasks];
+      }
 
-            showToast("🛰️ Uploading proof & closing ticket...");
+      renderTasks(document.getElementById('taskSearch').value, 'all');
+      if (leafletMap) {
+        updateMapMarkers();
+      }
+    }
 
-            db.ref('complaints/' + id).update({
-                status: 'Resolved',
-                afterImage: photoData,
-                resolvedAt: Date.now()
-            }).then(() => {
-                delete stagedAfterPhotos[id];
-                showToast(`✓ Ticket ${id} verified and resolved!`);
-            }).catch(err => {
-                showToast("Upload failed: " + err.message, true);
-            });
-        }
+    // ================= 3. CALCULATE HAVERSINE DISTANCE =================
+    function getDistanceKm(coord1, coord2) {
+      const R = 6371;
+      const dLat = (coord2[0] - coord1[0]) * Math.PI / 180;
+      const dLon = (coord2[1] - coord1[1]) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(coord1[0] * Math.PI / 180) * Math.cos(coord2[0] * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return (R * c).toFixed(1);
+    }
 
-        // Initialize App
-        window.addEventListener('DOMContentLoaded', () => {
-            initWorkerMap();
+    // ================= 4. RENDER TASK CARDS =================
+    function renderTasks(filterText = '', category = 'all') {
+      const homeContainer = document.getElementById('taskListContainer');
+      const manifestContainer = document.getElementById('fullManifestList');
+      homeContainer.innerHTML = '';
+      manifestContainer.innerHTML = '';
 
-            db.ref('dustbins').on('value', (snap) => {
-                renderDustbins(snap.val());
-            });
+      let doneCount = tasks.filter(t => t.completed).length;
+      document.getElementById('completedCounter').innerText = `${doneCount}/${tasks.length} Done`;
 
-            db.ref('complaints').on('value', (snap) => {
-                renderComplaints(snap.val());
-            });
+      const filtered = tasks.filter(t => {
+        const matchesText = t.title.toLowerCase().includes(filterText.toLowerCase()) || t.id.toLowerCase().includes(filterText.toLowerCase());
+        const matchesCat = category === 'all' || t.type === category;
+        return matchesText && matchesCat;
+      });
+
+      if (filtered.length === 0) {
+        const emptyHtml = `<div class="text-center py-6 text-xs text-slate-400 font-medium">No matching tasks found in this category.</div>`;
+        homeContainer.innerHTML = emptyHtml;
+        manifestContainer.innerHTML = emptyHtml;
+        return;
+      }
+
+      filtered.forEach(task => {
+        const isDone = task.completed;
+        const distKm = getDistanceKm(truckCoords, task.coords);
+        const pillClass = isDone 
+          ? 'bg-slate-200 text-slate-500' 
+          : 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 hover:bg-blue-700';
+        const pillText = isDone ? 'Cleared' : 'Ready';
+        const badgeTag = task.source === 'complaint'
+          ? `<span class="bg-amber-100 text-amber-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">CITIZEN</span>`
+          : `<span class="bg-blue-100 text-blue-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">IOT BIN</span>`;
+
+        const cardHtml = `
+          <div class="bg-white border border-slate-100 rounded-2xl p-3 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-2.5">
+            <div onclick="focusTaskOnMap('${task.id}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+              <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-slate-100 text-slate-400' : (task.source === 'complaint' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600')} flex flex-col items-center justify-center shrink-0 font-extrabold text-xs">
+                <span>${task.source === 'complaint' && !isDone ? 'AI' : task.fillLevel + '%'}</span>
+                <span class="text-[8px] font-semibold uppercase">${task.source === 'complaint' ? 'Spot' : 'Fill'}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold text-blue-600">${task.id}</span>
+                  ${badgeTag}
+                </div>
+                <h4 class="text-xs font-extrabold text-slate-800 truncate mt-0.5">${task.title}</h4>
+                <p class="text-[10px] text-slate-400 font-medium mt-0.5 truncate">${distKm} km • ${task.odour}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="focusTaskOnMap('${task.id}')" title="View on Live Map" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="${isDone ? `showToast('${task.id} is already cleared')` : `openProofModal('${task.id}')`}" class="${pillClass} text-[11px] font-bold px-3 py-1.5 rounded-full transition-all">
+                ${pillText}
+              </button>
+            </div>
+          </div>
+        `;
+
+        homeContainer.innerHTML += cardHtml;
+        manifestContainer.innerHTML += cardHtml;
+      });
+
+      lucide.createIcons();
+    }
+
+    // ================= 5. REAL INTERACTIVE LEAFLET LIVE MAP =================
+    function initLeafletMap() {
+      if (leafletMap) {
+        setTimeout(() => {
+          leafletMap.invalidateSize();
+          updateMapMarkers();
+        }, 150);
+        return;
+      }
+
+      leafletMap = L.map('liveLeafletMap', {
+        zoomControl: false
+      }).setView(truckCoords, 15);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      }).addTo(leafletMap);
+
+      mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+
+      // Attempt to lock real device GPS for truck location
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          truckCoords = [pos.coords.latitude, pos.coords.longitude];
+          updateMapMarkers();
+        }, () => {
+          // Keep Kopargaon default coordinates if GPS permission denied
+          updateMapMarkers();
         });
-    </script>
+      } else {
+        updateMapMarkers();
+      }
+    }
+
+    function updateMapMarkers() {
+      if (!leafletMap || !mapMarkersLayer) return;
+      mapMarkersLayer.clearLayers();
+      if (routePolyline) {
+        leafletMap.removeLayer(routePolyline);
+      }
+
+      // 1. Truck Marker
+      const truckIcon = L.divIcon({
+        className: 'custom-truck-icon',
+        html: `<div style="background:#2563EB;color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 4px 12px rgba(37,99,235,0.5);font-weight:800;font-size:14px;">🚚</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      L.marker(truckCoords, { icon: truckIcon }).addTo(mapMarkersLayer).bindPopup("<strong>Your Truck (MH-17-T-402)</strong><br>Live GPS Position");
+
+      // 2. Plot All Active Tasks (Complaints & Bins)
+      const activeTasks = tasks.filter(t => !t.completed);
+      const boundsPoints = [truckCoords];
+
+      activeTasks.forEach((task) => {
+        boundsPoints.push(task.coords);
+        const isComplaint = task.source === 'complaint';
+        const markerBg = isComplaint ? '#F59E0B' : '#EF4444';
+        const markerEmoji = isComplaint ? '📸' : '🗑️';
+
+        const pinIcon = L.divIcon({
+          className: 'custom-pin-icon',
+          html: `<div class="pulse-marker" style="background:${markerBg};color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid white;box-shadow:0 4px 10px rgba(0,0,0,0.3);font-size:14px;">${markerEmoji}</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        const marker = L.marker(task.coords, { icon: pinIcon }).addTo(mapMarkersLayer);
+        marker.bindPopup(`<strong>${task.id}: ${task.title}</strong><br>${task.odour}`);
+        marker.on('click', () => {
+          selectTargetOnMap(task);
+        });
+      });
+
+      // Set active target if none selected or if previous target was completed
+      if (!selectedMapTask || selectedMapTask.completed) {
+        selectedMapTask = activeTasks.length > 0 ? activeTasks[0] : null;
+      }
+
+      if (selectedMapTask) {
+        selectTargetOnMap(selectedMapTask, false);
+      } else {
+        document.getElementById('mapTaskBadge').innerText = 'ALL CLEAR';
+        document.getElementById('mapTaskTitle').innerText = 'All Shift Tasks Completed!';
+        document.getElementById('mapTaskSub').innerText = 'Zero pending pickups in your ward';
+      }
+
+      if (boundsPoints.length > 1) {
+        leafletMap.fitBounds(L.latLngBounds(boundsPoints), { padding: [35, 35] });
+      }
+    }
+
+    function selectTargetOnMap(task, panToTarget = true) {
+      selectedMapTask = task;
+      const distKm = getDistanceKm(truckCoords, task.coords);
+      const etaMins = Math.max(2, Math.round(parseFloat(distKm) * 3.5));
+
+      document.getElementById('mapTaskBadge').innerText = `${task.id} • ${task.source.toUpperCase()}`;
+      document.getElementById('mapTaskTitle').innerText = task.title;
+      document.getElementById('mapTaskSub').innerText = `Est. arrival in ${etaMins} mins • ${distKm} km away`;
+
+      if (routePolyline) {
+        leafletMap.removeLayer(routePolyline);
+      }
+
+      // Draw dashed VRP route line from Truck to Selected Task
+      routePolyline = L.polyline([truckCoords, task.coords], {
+        color: '#2563EB',
+        weight: 4,
+        dashArray: '8, 8',
+        opacity: 0.85
+      }).addTo(leafletMap);
+
+      if (panToTarget && leafletMap) {
+        leafletMap.setView(task.coords, 16);
+      }
+    }
+
+    function focusTaskOnMap(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      switchTab('map');
+      if (task) {
+        setTimeout(() => {
+          selectTargetOnMap(task, true);
+        }, 200);
+      }
+    }
+
+    function recenterTruckGPS() {
+      if (navigator.geolocation) {
+        showToast("Refreshing live GPS coordinates...");
+        navigator.geolocation.getCurrentPosition((pos) => {
+          truckCoords = [pos.coords.latitude, pos.coords.longitude];
+          updateMapMarkers();
+          leafletMap.setView(truckCoords, 16);
+        }, () => {
+          leafletMap.setView(truckCoords, 15);
+        });
+      }
+    }
+
+    function openExternalGoogleMaps() {
+      if (!selectedMapTask) {
+        showToast("No active target selected for navigation.");
+        return;
+      }
+      const [lat, lng] = selectedMapTask.coords;
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+    }
+
+    function openActiveMapTaskProof() {
+      if (selectedMapTask && !selectedMapTask.completed) {
+        openProofModal(selectedMapTask.id);
+      } else {
+        showToast("All tasks are already completed!");
+      }
+    }
+
+    // ================= 6. TAB NAVIGATION & FILTERING =================
+    function switchTab(tabName) {
+      ['home', 'map', 'tasks', 'profile'].forEach(t => {
+        document.getElementById('screen-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.remove('active');
+      });
+
+      const activeScreen = document.getElementById('screen-' + tabName);
+      activeScreen.classList.remove('hidden');
+      if (tabName === 'map') {
+        activeScreen.classList.add('flex');
+        initLeafletMap();
+      }
+      document.getElementById('nav-' + tabName).classList.add('active');
+    }
+
+    function filterTasks() {
+      const q = document.getElementById('taskSearch').value;
+      renderTasks(q, 'all');
+    }
+
+    function filterCategory(cat) {
+      renderTasks('', cat);
+      showToast(`Filtered by: ${cat.toUpperCase()}`);
+    }
+
+    // ================= 7. CAMERA PROOF & FIREBASE RESOLUTION =================
+    function openProofModal(taskId) {
+      activeModalTaskId = taskId;
+      capturedCompressedBase64 = null;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('modalTargetName').innerText = `${task.id} (${task.title})`;
+
+      // Show Citizen Before Photo if available
+      const beforeSection = document.getElementById('beforePhotoSection');
+      const beforeImg = document.getElementById('citizenBeforeImg');
+      if (task.beforeImage && task.beforeImage.startsWith('data:image')) {
+        beforeImg.src = task.beforeImage;
+        beforeSection.classList.remove('hidden');
+      } else {
+        beforeSection.classList.add('hidden');
+      }
+
+      // Reset After Camera Viewfinder
+      document.getElementById('cameraPlaceholder').classList.remove('hidden');
+      document.getElementById('capturedAfterImg').classList.add('hidden');
+      document.getElementById('capturedBadge').classList.add('hidden');
+      document.getElementById('realCameraInput').value = '';
+
+      const btn = document.getElementById('submitProofBtn');
+      btn.disabled = true;
+      btn.className = 'w-full bg-slate-200 text-slate-400 font-bold text-xs py-3.5 rounded-2xl transition-all';
+
+      document.getElementById('proofModal').classList.remove('hidden');
+    }
+
+    function closeProofModal() {
+      document.getElementById('proofModal').classList.add('hidden');
+    }
+
+    function triggerCameraCapture() {
+      document.getElementById('realCameraInput').click();
+    }
+
+    function handleRealPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Compress via Canvas (~80 KB max width 800px)
+          const canvas = document.createElement('canvas');
+          const maxDim = 800;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          capturedCompressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+
+          // Display captured proof image
+          const previewImg = document.getElementById('capturedAfterImg');
+          previewImg.src = capturedCompressedBase64;
+          previewImg.classList.remove('hidden');
+          document.getElementById('cameraPlaceholder').classList.add('hidden');
+          document.getElementById('capturedBadge').classList.remove('hidden');
+
+          const btn = document.getElementById('submitProofBtn');
+          btn.disabled = false;
+          btn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition-all cursor-pointer';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function confirmTaskCleared() {
+      if (!capturedCompressedBase64 || !activeModalTaskId) return;
+      const task = tasks.find(t => t.id === activeModalTaskId);
+      if (!task) return;
+
+      // Sync completion directly to Firebase Realtime Database
+      if (task.source === 'complaint') {
+        db.ref(`complaints/${task.firebaseKey}`).update({
+          status: 'Resolved',
+          afterImage: capturedCompressedBase64,
+          assignedWorker: 'Raju Shinde (KMC-W-104)',
+          resolvedAt: Date.now()
+        }).catch(err => console.error("Firebase update error:", err));
+      } else if (task.source === 'dustbin') {
+        db.ref(`dustbins/${task.firebaseKey}`).update({
+          fillLevel: 0,
+          odourLevel: 85,
+          odourStatus: 'Normal',
+          recentlyCleared: true,
+          lastCleanedProof: capturedCompressedBase64,
+          timestamp: Date.now()
+        }).catch(err => console.error("Firebase bin update error:", err));
+      }
+
+      // Also update local state immediately for snappy UX
+      task.completed = true;
+      task.fillLevel = 0;
+      task.status = 'Cleared';
+      task.odour = 'Verified Clean';
+
+      closeProofModal();
+      renderTasks();
+      if (leafletMap) updateMapMarkers();
+      showToast(`✓ ${task.id} marked Cleared & synced to Firebase!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastText').innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Initialize UI & Live Firebase Sync on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTasks();
+      initFirebaseSync();
+      lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
