@@ -16,7 +16,7 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0F294A; /* Deep Navy backdrop matching reference presentation */
+      background-color: #06281E; /* Deep Forest Green backdrop */
       margin: 0;
       padding: 0;
       display: flex;
@@ -43,7 +43,7 @@
       .phone-frame {
         height: 820px;
         border-radius: 38px;
-        border: 8px solid #1E293B;
+        border: 8px solid #064E3B;
       }
     }
 
@@ -58,21 +58,21 @@
       display: none;
     }
 
-    /* Curved Blue Bottom Nav matching Reference UI */
+    /* Curved Emerald Green Bottom Nav */
     .bottom-nav {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
       height: 74px;
-      background: #2563EB;
+      background: #059669;
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
       display: flex;
       justify-content: space-around;
       align-items: center;
       padding: 0 12px;
-      box-shadow: 0 -8px 25px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 -8px 25px rgba(5, 150, 105, 0.25);
       z-index: 40;
     }
 
@@ -81,13 +81,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.78);
       font-size: 11px;
       font-weight: 600;
       transition: all 0.25s ease;
       cursor: pointer;
       position: relative;
-      width: 60px;
+      width: 65px;
       height: 54px;
     }
 
@@ -97,7 +97,7 @@
 
     .nav-item.active .nav-icon-wrap {
       background: #FFFFFF;
-      color: #2563EB;
+      color: #059669;
       width: 44px;
       height: 44px;
       border-radius: 50%;
@@ -105,7 +105,7 @@
       align-items: center;
       justify-content: center;
       transform: translateY(-14px);
-      box-shadow: 0 6px 15px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 6px 15px rgba(6, 78, 59, 0.25);
     }
 
     /* Leaflet Map Container Fixes */
@@ -140,112 +140,109 @@
 <body>
 
   <div class="phone-frame">
-    
-    <!-- Top Mobile Status Bar -->
-    <div class="px-6 pt-3 pb-1 flex justify-between items-center text-xs font-bold text-slate-800 bg-white z-20">
-      <span>9:41 AM</span>
-      <div class="w-24 h-5 bg-slate-900 rounded-full mx-auto"></div>
-      <div class="flex items-center gap-1.5">
-        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
-        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
-        <i data-lucide="battery-full" class="w-4 h-4"></i>
-      </div>
-    </div>
 
     <!-- ================= SCREEN 1: HOME / DISPATCH DASHBOARD ================= -->
-    <div id="screen-home" class="app-scroll px-5 pt-3">
+    <div id="screen-home" class="app-scroll px-5 pt-5">
       
-      <!-- Top Location & Notification Header -->
-      <div class="flex justify-between items-center mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+      <!-- Top Location, Language Switcher & Notification Header -->
+      <div class="flex justify-between items-center mb-4 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
             <i data-lucide="map-pin" class="w-4 h-4"></i>
           </div>
-          <div>
-            <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Assigned Ward Sector</p>
-            <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
-              Ward 1, Kopargaon <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600"></i>
+          <div class="min-w-0">
+            <p data-i18n="assignedWard" class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider truncate">Assigned Ward Sector</p>
+            <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1 truncate">
+              <span data-i18n="wardName">Ward 1, Kopargaon</span> <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
             </p>
           </div>
         </div>
-        <button onclick="showToast('All telemetry sensors synced with Firebase RTDB')" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 relative">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span class="absolute top-2 right-2.5 w-2 h-2 bg-amber-400 rounded-full border border-blue-600"></span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Language Switcher Pill -->
+          <div class="flex items-center bg-emerald-50 border border-emerald-200 rounded-full p-0.5 text-[10px] font-extrabold">
+            <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-full bg-emerald-600 text-white transition-all">EN</button>
+            <button onclick="setLanguage('hi')" id="lang-hi" class="px-2 py-1 rounded-full text-emerald-700 hover:bg-emerald-100 transition-all">हिं</button>
+            <button onclick="setLanguage('mr')" id="lang-mr" class="px-2 py-1 rounded-full text-emerald-700 hover:bg-emerald-100 transition-all">म</button>
+          </div>
+          <button onclick="showToast(t('toastSync'))" class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 relative">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-1.5 right-2 w-2 h-2 bg-amber-400 rounded-full border border-emerald-600"></span>
+          </button>
+        </div>
       </div>
 
       <!-- Search Bar -->
       <div class="relative mb-5">
         <div class="flex items-center bg-slate-100 rounded-2xl px-3.5 py-2.5 border border-slate-200/70">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2.5"></i>
-          <input type="text" id="taskSearch" onkeyup="filterTasks()" placeholder="Search bin ID, street, or ticket..." class="bg-transparent text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none w-full">
-          <button onclick="filterTasks()" class="text-slate-500 hover:text-blue-600">
+          <input type="text" id="taskSearch" onkeyup="filterTasks()" data-i18n-placeholder="searchPlaceholder" placeholder="Search bin ID, street, or ticket..." class="bg-transparent text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none w-full">
+          <button onclick="filterTasks()" class="text-slate-500 hover:text-emerald-600">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <!-- Categories Grid (Matching Reference 4x2 Circular Light Blue Icons) -->
+      <!-- Categories Grid -->
       <div class="mb-5">
         <div class="flex justify-between items-center mb-3">
-          <h2 class="text-sm font-extrabold text-slate-800">Task Categories</h2>
+          <h2 data-i18n="taskCategories" class="text-sm font-extrabold text-slate-800">Task Categories</h2>
           <span id="liveSyncBadge" class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Sync
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span data-i18n="liveSync">Live Sync</span>
           </span>
         </div>
         <div class="grid grid-cols-4 gap-3 text-center">
           <button onclick="filterCategory('all')" class="flex flex-col items-center group">
-            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
               <i data-lucide="layers" class="w-5 h-5"></i>
             </div>
-            <span class="text-[10px] font-bold text-slate-700 leading-tight">All<br>Tasks</span>
+            <span data-i18n="catAll" class="text-[10px] font-bold text-slate-700 leading-tight">All<br>Tasks</span>
           </button>
           <button onclick="filterCategory('complaint')" class="flex flex-col items-center group relative">
-            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
               <i data-lucide="camera" class="w-5 h-5"></i>
             </div>
             <span id="complaintBadgeCount" class="hidden absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
-            <span class="text-[10px] font-bold text-slate-700 leading-tight">Citizen<br>Complaints</span>
+            <span data-i18n="catComplaints" class="text-[10px] font-bold text-slate-700 leading-tight">Citizen<br>Complaints</span>
           </button>
           <button onclick="filterCategory('bin')" class="flex flex-col items-center group">
-            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
               <i data-lucide="trash-2" class="w-5 h-5"></i>
             </div>
-            <span class="text-[10px] font-bold text-slate-700 leading-tight">Smart<br>Bins</span>
+            <span data-i18n="catBins" class="text-[10px] font-bold text-slate-700 leading-tight">Smart<br>Bins</span>
           </button>
           <button onclick="switchTab('map')" class="flex flex-col items-center group">
-            <div class="w-12 h-12 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
               <i data-lucide="navigation" class="w-5 h-5"></i>
             </div>
-            <span class="text-[10px] font-bold text-slate-700 leading-tight">VRP<br>Route</span>
+            <span data-i18n="catRoute" class="text-[10px] font-bold text-slate-700 leading-tight">VRP<br>Route</span>
           </button>
         </div>
       </div>
 
-      <!-- Royal Blue Promo-Style Shift Banner (Matching Reference 50% Card) -->
-      <div class="bg-gradient-to-r from-blue-600 to-blue-500 rounded-3xl p-4 text-white mb-5 relative overflow-hidden shadow-lg shadow-blue-600/25">
+      <!-- Emerald Green Shift Banner -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-3xl p-4 text-white mb-5 relative overflow-hidden shadow-lg shadow-emerald-600/25">
         <div class="relative z-10 w-3/5">
           <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Truck MH-17-T-402</span>
-          <h3 class="text-sm font-extrabold mt-1.5 leading-snug">Optimized Shift Route Ready</h3>
+          <h3 data-i18n="bannerTitle" class="text-sm font-extrabold mt-1.5 leading-snug">Optimized Shift Route Ready</h3>
           <div class="flex items-baseline gap-1.5 mt-1">
             <span class="text-2xl font-black">38.2%</span>
-            <span class="text-[11px] font-medium text-blue-100">Fuel Saved</span>
+            <span data-i18n="fuelSaved" class="text-[11px] font-medium text-emerald-100">Fuel Saved</span>
           </div>
-          <button onclick="switchTab('map')" class="mt-2.5 bg-white text-blue-600 text-[11px] font-extrabold px-4 py-1.5 rounded-full shadow hover:bg-blue-50 transition-all">
+          <button data-i18n="startRoute" onclick="switchTab('map')" class="mt-2.5 bg-white text-emerald-700 text-[11px] font-extrabold px-4 py-1.5 rounded-full shadow hover:bg-emerald-50 transition-all">
             Start Route
           </button>
         </div>
-        <!-- Decorative Sanitation Truck / Worker Vector Badge -->
-        <div class="absolute right-3 bottom-2 w-24 h-24 bg-blue-400/30 rounded-full flex items-center justify-center">
+        <!-- Decorative Sanitation Truck Badge -->
+        <div class="absolute right-3 bottom-2 w-24 h-24 bg-emerald-400/30 rounded-full flex items-center justify-center">
           <i data-lucide="truck" class="w-12 h-12 text-white"></i>
         </div>
       </div>
 
-      <!-- Priority Dispatch List (Matching Reference Worker Cards with Ready/Holiday Pills) -->
+      <!-- Priority Dispatch List -->
       <div>
         <div class="flex justify-between items-center mb-3">
-          <h2 class="text-sm font-extrabold text-slate-800" id="homeListHeading">Active Complaints & Bins</h2>
-          <button onclick="switchTab('tasks')" class="text-[11px] font-bold text-blue-600 hover:underline">View All</button>
+          <h2 data-i18n="activeHeading" class="text-sm font-extrabold text-slate-800" id="homeListHeading">Active Complaints & Bins</h2>
+          <button data-i18n="viewAll" onclick="switchTab('tasks')" class="text-[11px] font-bold text-emerald-600 hover:underline">View All</button>
         </div>
 
         <div id="taskListContainer" class="space-y-3">
@@ -257,21 +254,21 @@
     <!-- ================= SCREEN 2: LIVE VRP MAP & TRACKING ================= -->
     <div id="screen-map" class="app-scroll hidden flex-col">
       <!-- Header -->
-      <div class="px-5 py-3 flex items-center justify-between bg-white border-b border-slate-100">
+      <div class="px-5 py-3.5 flex items-center justify-between bg-white border-b border-slate-100">
         <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <h2 class="text-sm font-extrabold text-slate-800">Live Collection Map</h2>
+        <h2 data-i18n="liveMapTitle" class="text-sm font-extrabold text-slate-800">Live Collection Map</h2>
         <button onclick="recenterTruckGPS()" class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full flex items-center gap-1 hover:bg-emerald-100">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> GPS Live
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> <span data-i18n="gpsLive">GPS Live</span>
         </button>
       </div>
 
       <!-- Real Interactive Leaflet Map Canvas -->
       <div class="relative w-full border-b border-slate-200">
         <div id="liveLeafletMap"></div>
-        <button onclick="openExternalGoogleMaps()" class="absolute bottom-3 right-3 z-20 bg-white/95 backdrop-blur text-blue-600 border border-blue-200 shadow-lg px-3 py-1.5 rounded-full text-[10px] font-extrabold flex items-center gap-1.5 hover:bg-blue-600 hover:text-white transition-all">
-          <i data-lucide="navigation" class="w-3 h-3"></i> Google Maps Nav
+        <button onclick="openExternalGoogleMaps()" class="absolute bottom-3 right-3 z-20 bg-white/95 backdrop-blur text-emerald-700 border border-emerald-200 shadow-lg px-3 py-1.5 rounded-full text-[10px] font-extrabold flex items-center gap-1.5 hover:bg-emerald-600 hover:text-white transition-all">
+          <i data-lucide="navigation" class="w-3 h-3"></i> <span data-i18n="googleNav">Google Maps Nav</span>
         </button>
       </div>
 
@@ -279,94 +276,94 @@
       <div class="p-5 bg-white flex-1">
         <div class="flex justify-between items-start mb-3">
           <div class="pr-2">
-            <span id="mapTaskBadge" class="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider">ACTIVE TARGET</span>
+            <span id="mapTaskBadge" class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider">ACTIVE TARGET</span>
             <h3 class="text-sm font-extrabold text-slate-800" id="mapTaskTitle">Loading Active Target...</h3>
             <p class="text-[11px] text-slate-500 mt-0.5" id="mapTaskSub">Select any task or tap map pin to route</p>
           </div>
-          <span class="bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shrink-0">On the way</span>
+          <span data-i18n="onTheWay" class="bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shrink-0">On the way</span>
         </div>
 
         <!-- Dispatcher Contact Row -->
         <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100 mb-4">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-xs">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-xs">
               HK
             </div>
             <div>
-              <p class="text-xs font-extrabold text-slate-800">Ward Control Desk</p>
-              <p class="text-[10px] text-slate-400">Kopargaon Municipal Council</p>
+              <p data-i18n="controlDesk" class="text-xs font-extrabold text-slate-800">Ward Control Desk</p>
+              <p data-i18n="councilName" class="text-[10px] text-slate-400">Kopargaon Municipal Council</p>
             </div>
           </div>
           <div class="flex gap-2">
-            <button onclick="showToast('Calling Ward Dispatch Supervisor...')" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+            <button onclick="showToast(t('toastCall'))" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all">
               <i data-lucide="phone" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="showToast('Opening Dispatch Chat...')" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+            <button onclick="showToast(t('toastChat'))" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
 
-        <!-- 3-Step Visual Progress Bar (Matching Reference Stepper) -->
+        <!-- 3-Step Visual Progress Bar -->
         <div class="mb-5 px-2">
           <div class="flex items-center justify-between relative">
-            <div class="absolute left-0 right-0 top-2.5 h-0.5 bg-blue-200 -z-0"></div>
+            <div class="absolute left-0 right-0 top-2.5 h-0.5 bg-emerald-200 -z-0"></div>
             <div class="flex flex-col items-center z-10">
-              <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
+              <div class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
                 <i data-lucide="check" class="w-3 h-3"></i>
               </div>
-              <span class="text-[10px] font-bold text-blue-600 mt-1">On the Way</span>
+              <span data-i18n="stepWay" class="text-[10px] font-bold text-emerald-600 mt-1">On the Way</span>
             </div>
             <div class="flex flex-col items-center z-10">
-              <div class="w-5 h-5 rounded-full bg-white border-2 border-blue-600 flex items-center justify-center">
-                <div class="w-2 h-2 rounded-full bg-blue-600"></div>
+              <div class="w-5 h-5 rounded-full bg-white border-2 border-emerald-600 flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-emerald-600"></div>
               </div>
-              <span class="text-[10px] font-bold text-slate-700 mt-1">Arrived</span>
+              <span data-i18n="stepArrived" class="text-[10px] font-bold text-slate-700 mt-1">Arrived</span>
             </div>
             <div class="flex flex-col items-center z-10">
               <div class="w-5 h-5 rounded-full bg-white border-2 border-slate-300"></div>
-              <span class="text-[10px] font-semibold text-slate-400 mt-1">Cleaned</span>
+              <span data-i18n="stepCleaned" class="text-[10px] font-semibold text-slate-400 mt-1">Cleaned</span>
             </div>
           </div>
         </div>
 
-        <button id="mapCompleteBtn" onclick="openActiveMapTaskProof()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2">
-          <i data-lucide="camera" class="w-4 h-4"></i> Upload Cleanup Proof & Complete
+        <button id="mapCompleteBtn" onclick="openActiveMapTaskProof()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4"></i> <span data-i18n="uploadProofBtn">Upload Cleanup Proof & Complete</span>
         </button>
       </div>
     </div>
 
     <!-- ================= SCREEN 3: ALL TASKS & PROOF VERIFICATION ================= -->
-    <div id="screen-tasks" class="app-scroll hidden px-5 pt-3">
+    <div id="screen-tasks" class="app-scroll hidden px-5 pt-5">
       <div class="flex items-center justify-between mb-4">
         <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <h2 class="text-sm font-extrabold text-slate-800">Complaints & Shift Manifest</h2>
-        <span class="text-xs font-bold text-blue-600" id="completedCounter">0/0 Done</span>
+        <h2 data-i18n="manifestTitle" class="text-sm font-extrabold text-slate-800">Complaints & Shift Manifest</h2>
+        <span class="text-xs font-bold text-emerald-600" id="completedCounter">0/0 Done</span>
       </div>
 
-      <!-- Summary Detail Card (Matching Reference Payment/Summary Sheet) -->
-      <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 mb-4">
+      <!-- Summary Detail Card -->
+      <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5 mb-4">
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="text-slate-500 font-medium">Shift Date</span>
-          <span class="font-bold text-slate-800">Today, Live Shift</span>
+          <span data-i18n="shiftDate" class="text-slate-500 font-medium">Shift Date</span>
+          <span data-i18n="todayShift" class="font-bold text-slate-800">Today, Live Shift</span>
         </div>
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="text-slate-500 font-medium">Live Citizen Complaints</span>
-          <span class="font-bold text-blue-600" id="manifestComplaintCount">0 Tickets</span>
+          <span data-i18n="liveComplaintsLabel" class="text-slate-500 font-medium">Live Citizen Complaints</span>
+          <span class="font-bold text-emerald-600" id="manifestComplaintCount">0 Tickets</span>
         </div>
-        <div class="flex justify-between items-center text-xs pt-1.5 border-t border-blue-200/60">
-          <span class="text-slate-700 font-bold">Total Active Queue</span>
-          <span class="font-extrabold text-emerald-600" id="manifestTotalQueue">0 Spots</span>
+        <div class="flex justify-between items-center text-xs pt-1.5 border-t border-emerald-200/60">
+          <span data-i18n="totalQueueLabel" class="text-slate-700 font-bold">Total Active Queue</span>
+          <span class="font-extrabold text-emerald-700" id="manifestTotalQueue">0 Spots</span>
         </div>
       </div>
 
       <!-- Filter Pills inside Manifest -->
       <div class="flex gap-2 mb-3">
-        <button onclick="filterCategory('all')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white">All</button>
-        <button onclick="filterCategory('complaint')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-600">Complaints</button>
-        <button onclick="filterCategory('bin')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-600">Smart Bins</button>
+        <button data-i18n="filterAll" onclick="filterCategory('all')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white">All</button>
+        <button data-i18n="filterComplaints" onclick="filterCategory('complaint')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Complaints</button>
+        <button data-i18n="filterBins" onclick="filterCategory('bin')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Smart Bins</button>
       </div>
 
       <div id="fullManifestList" class="space-y-3">
@@ -375,32 +372,32 @@
     </div>
 
     <!-- ================= SCREEN 4: WORKER PROFILE ================= -->
-    <div id="screen-profile" class="app-scroll hidden px-5 pt-4">
-      <h2 class="text-base font-extrabold text-slate-800 text-center mb-5">Sanitation Crew Profile</h2>
+    <div id="screen-profile" class="app-scroll hidden px-5 pt-5">
+      <h2 data-i18n="profileTitle" class="text-base font-extrabold text-slate-800 text-center mb-5">Sanitation Crew Profile</h2>
 
-      <div class="flex flex-col items-center bg-blue-50/60 border border-blue-100 rounded-3xl p-5 mb-5">
-        <div class="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center text-2xl font-black shadow-md mb-3">
+      <div class="flex flex-col items-center bg-emerald-50/60 border border-emerald-100 rounded-3xl p-5 mb-5">
+        <div class="w-20 h-20 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shadow-md mb-3">
           RS
         </div>
         <h3 class="text-base font-extrabold text-slate-800">Raju Shinde</h3>
-        <p class="text-xs text-slate-500 font-medium">Senior Sanitation Driver • ID: KMC-W-104</p>
+        <p data-i18n="driverRole" class="text-xs text-slate-500 font-medium">Senior Sanitation Driver • ID: KMC-W-104</p>
         <div class="flex items-center gap-1 mt-2 bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full text-[11px] font-bold">
-          <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> 4.9 Rating (142 Cleanups)
+          <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> <span data-i18n="ratingText">4.9 Rating (142 Cleanups)</span>
         </div>
       </div>
 
       <div class="space-y-2.5 text-xs">
         <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span class="text-slate-500 font-semibold">Assigned Vehicle</span>
+          <span data-i18n="assignedVehicle" class="text-slate-500 font-semibold">Assigned Vehicle</span>
           <span class="font-extrabold text-slate-800">MH-17-T-402 (Compactor)</span>
         </div>
         <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span class="text-slate-500 font-semibold">Duty Status</span>
-          <span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">On Duty • Active</span>
+          <span data-i18n="dutyStatus" class="text-slate-500 font-semibold">Duty Status</span>
+          <span data-i18n="onDutyActive" class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">On Duty • Active</span>
         </div>
         <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span class="text-slate-500 font-semibold">Department</span>
-          <span class="font-bold text-slate-800">Kopargaon Municipal Council</span>
+          <span data-i18n="department" class="text-slate-500 font-semibold">Department</span>
+          <span data-i18n="councilName" class="font-bold text-slate-800">Kopargaon Municipal Council</span>
         </div>
       </div>
     </div>
@@ -409,18 +406,18 @@
     <div id="proofModal" class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-end">
       <div class="bg-white w-full rounded-t-3xl p-5 max-h-[90%] overflow-y-auto">
         <div class="flex justify-between items-center mb-2">
-          <h3 class="text-sm font-extrabold text-slate-800">Cleanup Verification Proof</h3>
+          <h3 data-i18n="modalTitle" class="text-sm font-extrabold text-slate-800">Cleanup Verification Proof</h3>
           <button onclick="closeProofModal()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
         <p class="text-[11px] text-slate-500 mb-3">
-          Verify cleanup for <strong id="modalTargetName" class="text-slate-800">BIN-101</strong> to sync completion to Firebase & Citizen Portal.
+          <span data-i18n="verifyFor">Verify cleanup for</span> <strong id="modalTargetName" class="text-slate-800">BIN-101</strong>
         </p>
 
-        <!-- Citizen Before Photo Preview (Shown if complaint has a beforeImage) -->
+        <!-- Citizen Before Photo Preview -->
         <div id="beforePhotoSection" class="hidden mb-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
-          <span class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1.5">Citizen Reported "Before" Photo:</span>
+          <span data-i18n="beforePhotoLabel" class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1.5">Citizen Reported "Before" Photo:</span>
           <img id="citizenBeforeImg" src="" alt="Citizen Complaint Photo" class="w-full h-28 object-cover rounded-xl border border-slate-200">
         </div>
 
@@ -428,63 +425,283 @@
         <input type="file" id="realCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleRealPhotoUpload(event)">
 
         <!-- Camera Viewfinder / Photo Preview -->
-        <div id="cameraBox" onclick="triggerCameraCapture()" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-2xl h-36 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50 transition-all mb-4 overflow-hidden relative">
+        <div id="cameraBox" onclick="triggerCameraCapture()" class="border-2 border-dashed border-emerald-300 bg-emerald-50/50 rounded-2xl h-36 flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50 transition-all mb-4 overflow-hidden relative">
           <div id="cameraPlaceholder" class="text-center p-3">
-            <div class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center mx-auto mb-2 shadow">
+            <div class="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto mb-2 shadow">
               <i data-lucide="camera" class="w-5 h-5"></i>
             </div>
-            <span class="text-xs font-bold text-blue-600">Tap to Open Camera & Snap Clean Site</span>
-            <span class="block text-[10px] text-slate-400 mt-0.5">Auto-compressed (~80 KB) for Firebase RTDB</span>
+            <span data-i18n="tapCamera" class="text-xs font-bold text-emerald-700">Tap to Open Camera & Snap Clean Site</span>
+            <span data-i18n="autoCompress" class="block text-[10px] text-slate-400 mt-0.5">Auto-compressed (~80 KB) for Firebase RTDB</span>
           </div>
           <img id="capturedAfterImg" src="" alt="Cleaned Site Proof" class="hidden w-full h-full object-cover">
           <div id="capturedBadge" class="hidden absolute bottom-2 left-2 right-2 bg-emerald-600/95 text-white text-[10px] font-bold px-3 py-1 rounded-xl flex items-center justify-center gap-1.5 shadow">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Clean Site Proof Ready (Tap to Retake)
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-i18n="proofReady">Clean Site Proof Ready (Tap to Retake)</span>
           </div>
         </div>
 
-        <button id="submitProofBtn" disabled onclick="confirmTaskCleared()" class="w-full bg-slate-300 text-slate-500 font-bold text-xs py-3.5 rounded-2xl transition-all">
+        <button id="submitProofBtn" data-i18n="submitProofBtn" disabled onclick="confirmTaskCleared()" class="w-full bg-slate-300 text-slate-500 font-bold text-xs py-3.5 rounded-2xl transition-all">
           Upload Proof & Mark Cleared
         </button>
       </div>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toastBanner" class="hidden absolute top-12 left-4 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl z-50 flex items-center gap-2">
-      <i data-lucide="info" class="w-4 h-4 text-blue-400 shrink-0"></i>
+    <div id="toastBanner" class="hidden absolute top-4 left-4 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl z-50 flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
       <span id="toastText">Notification message</span>
     </div>
 
-    <!-- ================= CURVED ROYAL BLUE BOTTOM NAVIGATION ================= -->
+    <!-- ================= CURVED EMERALD GREEN BOTTOM NAVIGATION ================= -->
     <nav class="bottom-nav">
       <div onclick="switchTab('home')" id="nav-home" class="nav-item active">
         <div class="nav-icon-wrap">
           <i data-lucide="home" class="w-5 h-5"></i>
         </div>
-        <span class="mt-0.5">Home</span>
+        <span data-i18n="navHome" class="mt-0.5">Home</span>
       </div>
       <div onclick="switchTab('tasks')" id="nav-tasks" class="nav-item">
         <div class="nav-icon-wrap">
           <i data-lucide="clipboard-list" class="w-5 h-5"></i>
         </div>
-        <span class="mt-0.5">Tasks</span>
+        <span data-i18n="navTasks" class="mt-0.5">Tasks</span>
       </div>
       <div onclick="switchTab('map')" id="nav-map" class="nav-item">
         <div class="nav-icon-wrap">
           <i data-lucide="map" class="w-5 h-5"></i>
         </div>
-        <span class="mt-0.5">Route</span>
+        <span data-i18n="navRoute" class="mt-0.5">Route</span>
       </div>
       <div onclick="switchTab('profile')" id="nav-profile" class="nav-item">
         <div class="nav-icon-wrap">
           <i data-lucide="user" class="w-5 h-5"></i>
         </div>
-        <span class="mt-0.5">Profile</span>
+        <span data-i18n="navProfile" class="mt-0.5">Profile</span>
       </div>
     </nav>
 
   </div>
 
   <script>
+    // ================= MULTI-LANGUAGE TRANSLATIONS (EN / HI / MR) =================
+    let currentLang = localStorage.getItem('ecoclean_worker_lang') || 'en';
+
+    const i18n = {
+      en: {
+        assignedWard: "Assigned Ward Sector",
+        wardName: "Ward 1, Kopargaon",
+        searchPlaceholder: "Search bin ID, street, or ticket...",
+        taskCategories: "Task Categories",
+        liveSync: "Live Sync",
+        catAll: "All<br>Tasks",
+        catComplaints: "Citizen<br>Complaints",
+        catBins: "Smart<br>Bins",
+        catRoute: "VRP<br>Route",
+        bannerTitle: "Optimized Shift Route Ready",
+        fuelSaved: "Fuel Saved",
+        startRoute: "Start Route",
+        activeHeading: "Active Complaints & Bins",
+        viewAll: "View All",
+        liveMapTitle: "Live Collection Map",
+        gpsLive: "GPS Live",
+        googleNav: "Google Maps Nav",
+        onTheWay: "On the way",
+        controlDesk: "Ward Control Desk",
+        councilName: "Kopargaon Municipal Council",
+        stepWay: "On the Way",
+        stepArrived: "Arrived",
+        stepCleaned: "Cleaned",
+        uploadProofBtn: "Upload Cleanup Proof & Complete",
+        manifestTitle: "Complaints & Shift Manifest",
+        shiftDate: "Shift Date",
+        todayShift: "Today, Live Shift",
+        liveComplaintsLabel: "Live Citizen Complaints",
+        totalQueueLabel: "Total Active Queue",
+        filterAll: "All",
+        filterComplaints: "Complaints",
+        filterBins: "Smart Bins",
+        profileTitle: "Sanitation Crew Profile",
+        driverRole: "Senior Sanitation Driver • ID: KMC-W-104",
+        ratingText: "4.9 Rating (142 Cleanups)",
+        assignedVehicle: "Assigned Vehicle",
+        dutyStatus: "Duty Status",
+        onDutyActive: "On Duty • Active",
+        department: "Department",
+        modalTitle: "Cleanup Verification Proof",
+        verifyFor: "Verify cleanup for",
+        beforePhotoLabel: "Citizen Reported 'Before' Photo:",
+        tapCamera: "Tap to Open Camera & Snap Clean Site",
+        autoCompress: "Auto-compressed (~80 KB) for Firebase RTDB",
+        proofReady: "Clean Site Proof Ready (Tap to Retake)",
+        submitProofBtn: "Upload Proof & Mark Cleared",
+        navHome: "Home",
+        navTasks: "Tasks",
+        navRoute: "Route",
+        navProfile: "Profile",
+        btnReady: "Ready",
+        btnCleared: "Cleared",
+        tagCitizen: "CITIZEN",
+        tagBin: "IOT BIN",
+        toastSync: "All telemetry sensors synced with Firebase RTDB",
+        toastCall: "Calling Ward Dispatch Supervisor...",
+        toastChat: "Opening Dispatch Chat..."
+      },
+      hi: {
+        assignedWard: "आवंटित वार्ड क्षेत्र",
+        wardName: "वार्ड 1, कोपरगांव",
+        searchPlaceholder: "बिन आईडी, गली या टिकट खोजें...",
+        taskCategories: "कार्य श्रेणियां",
+        liveSync: "लाइव सिंक",
+        catAll: "सभी<br>कार्य",
+        catComplaints: "नागरिक<br>शिकायतें",
+        catBins: "स्मार्ट<br>डस्टबिन",
+        catRoute: "सफाई<br>रूट",
+        bannerTitle: "अनुकूलित शिफ्ट रूट तैयार है",
+        fuelSaved: "ईंधन की बचत",
+        startRoute: "रूट शुरू करें",
+        activeHeading: "सक्रिय शिकायतें और डस्टबिन",
+        viewAll: "सभी देखें",
+        liveMapTitle: "लाइव कलेक्शन मैप",
+        gpsLive: "जीपीएस लाइव",
+        googleNav: "गूगल मैप्स नेविगेशन",
+        onTheWay: "रास्ते में",
+        controlDesk: "वार्ड कंट्रोल डेस्क",
+        councilName: "कोपरगांव नगर परिषद",
+        stepWay: "रास्ते में",
+        stepArrived: "पहुंच गए",
+        stepCleaned: "सफाई पूर्ण",
+        uploadProofBtn: "सफाई का फोटो अपलोड करें और पूरा करें",
+        manifestTitle: "शिकायतें और शिफ्ट सूची",
+        shiftDate: "शिफ्ट की तारीख",
+        todayShift: "आज, लाइव शिफ्ट",
+        liveComplaintsLabel: "लाइव नागरिक शिकायतें",
+        totalQueueLabel: "कुल सक्रिय कार्य",
+        filterAll: "सभी",
+        filterComplaints: "शिकायतें",
+        filterBins: "स्मार्ट बिन",
+        profileTitle: "सफाई कर्मचारी प्रोफ़ाइल",
+        driverRole: "वरिष्ठ सफाई चालक • आईडी: KMC-W-104",
+        ratingText: "4.9 रेटिंग (142 सफाई पूर्ण)",
+        assignedVehicle: "आवंटित वाहन",
+        dutyStatus: "ड्यूटी स्थिति",
+        onDutyActive: "ड्यूटी पर • सक्रिय",
+        department: "विभाग",
+        modalTitle: "सफाई सत्यापन प्रमाण",
+        verifyFor: "सफाई सत्यापित करें:",
+        beforePhotoLabel: "नागरिक द्वारा भेजा गया 'पहले' का फोटो:",
+        tapCamera: "कैमरा खोलें और साफ जगह का फोटो लें",
+        autoCompress: "Firebase के लिए ऑटो-कंप्रेस्ड (~80 KB)",
+        proofReady: "सफाई फोटो तैयार (दोबारा लेने के लिए टैप करें)",
+        submitProofBtn: "फोटो अपलोड करें और पूर्ण चिह्नित करें",
+        navHome: "होम",
+        navTasks: "कार्य",
+        navRoute: "रूट",
+        navProfile: "प्रोफ़ाइल",
+        btnReady: "तैयार",
+        btnCleared: "पूर्ण",
+        tagCitizen: "नागरिक",
+        tagBin: "स्मार्ट बिन",
+        toastSync: "सभी सेंसर डेटा Firebase के साथ सिंक हो गए हैं",
+        toastCall: "वार्ड डिस्पैच सुपरवाइज़र को कॉल किया जा रहा है...",
+        toastChat: "डिस्पैच चैट खुल रही है..."
+      },
+      mr: {
+        assignedWard: "नेमलेला प्रभाग विभाग",
+        wardName: "प्रभाग १, कोपरगाव",
+        searchPlaceholder: "बिन आयडी, रस्ता किंवा तक्रार शोधा...",
+        taskCategories: "कामाचे प्रकार",
+        liveSync: "लाईव्ह सिंक",
+        catAll: "सर्व<br>कामे",
+        catComplaints: "नागरिक<br>तक्रारी",
+        catBins: "स्मार्ट<br>कचराकुंडी",
+        catRoute: "सफाई<br>मार्ग",
+        bannerTitle: "शिफ्टचा सर्वोत्तम मार्ग तयार",
+        fuelSaved: "इंधन बचत",
+        startRoute: "मार्ग सुरू करा",
+        activeHeading: "सक्रिय तक्रारी आणि कचराकुंड्या",
+        viewAll: "सर्व पहा",
+        liveMapTitle: "लाईव्ह कलेक्शन नकाशा",
+        gpsLive: "जीपीएस लाईव्ह",
+        googleNav: "गुगल मॅप्स नेव्हिगेशन",
+        onTheWay: "मार्गावर",
+        controlDesk: "प्रभाग नियंत्रण कक्ष",
+        councilName: "कोपरगाव नगरपरिषद",
+        stepWay: "मार्गावर",
+        stepArrived: "पोहोचले",
+        stepCleaned: "स्वच्छ झाले",
+        uploadProofBtn: "स्वच्छतेचा फोटो अपलोड करा आणि पूर्ण करा",
+        manifestTitle: "तक्रारी आणि शिफ्ट यादी",
+        shiftDate: "शिफ्टची तारीख",
+        todayShift: "आज, लाईव्ह शिफ्ट",
+        liveComplaintsLabel: "लाईव्ह नागरिक तक्रारी",
+        totalQueueLabel: "एकूण सक्रिय कामे",
+        filterAll: "सर्व",
+        filterComplaints: "तक्रारी",
+        filterBins: "स्मार्ट बिन",
+        profileTitle: "स्वच्छता कर्मचारी प्रोफाइल",
+        driverRole: "वरिष्ठ स्वच्छता चालक • आयडी: KMC-W-104",
+        ratingText: "४.९ रेटिंग (१४२ स्वच्छता पूर्ण)",
+        assignedVehicle: "नेमलेले वाहन",
+        dutyStatus: "ड्युटी स्थिती",
+        onDutyActive: "ड्युटीवर • सक्रिय",
+        department: "विभाग",
+        modalTitle: "स्वच्छता पडताळणी पुरावा",
+        verifyFor: "स्वच्छता पडताळणी करा:",
+        beforePhotoLabel: "नागरिकाने पाठवलेला 'पूर्वीचा' फोटो:",
+        tapCamera: "कॅमेरा उघडा आणि स्वच्छ जागेचा फोटो काढा",
+        autoCompress: "Firebase साठी ऑटो-कंप्रेस्ड (~80 KB)",
+        proofReady: "स्वच्छतेचा फोटो तयार (पुन्हा घेण्यासाठी टॅप करा)",
+        submitProofBtn: "फोटो अपलोड करा आणि पूर्ण करा",
+        navHome: "मुख्यपृष्ठ",
+        navTasks: "कामे",
+        navRoute: "मार्ग",
+        navProfile: "प्रोफाइल",
+        btnReady: "तयार",
+        btnCleared: "पूर्ण",
+        tagCitizen: "नागरिक",
+        tagBin: "स्मार्ट बिन",
+        toastSync: "सर्व सेन्सर माहिती Firebase सोबत सिंक झाली आहे",
+        toastCall: "प्रभाग पर्यवेक्षकांना कॉल करत आहे...",
+        toastChat: "नियंत्रण कक्ष चॅट उघडत आहे..."
+      }
+    };
+
+    function t(key) {
+      return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('ecoclean_worker_lang', lang);
+
+      // Update active button pill styles
+      ['en', 'hi', 'mr'].forEach(l => {
+        const btn = document.getElementById('lang-' + l);
+        if (btn) {
+          btn.className = l === lang
+            ? 'px-2 py-1 rounded-full bg-emerald-600 text-white transition-all shadow-sm'
+            : 'px-2 py-1 rounded-full text-emerald-700 hover:bg-emerald-100 transition-all';
+        }
+      });
+
+      // Translate static elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Translate placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[lang][key]) {
+          el.placeholder = i18n[lang][key];
+        }
+      });
+
+      renderTasks(document.getElementById('taskSearch').value, 'all');
+    }
+
     // ================= 1. FIREBASE REALTIME DATABASE INIT =================
     const firebaseConfig = {
       databaseURL: "https://ecoclean-35b65-default-rtdb.firebaseio.com"
@@ -640,7 +857,14 @@
       manifestContainer.innerHTML = '';
 
       let doneCount = tasks.filter(t => t.completed).length;
-      document.getElementById('completedCounter').innerText = `${doneCount}/${tasks.length} Done`;
+      document.getElementById('completedCounter').innerText = `${doneCount}/${tasks.length} ${t('btnCleared')}`;
+
+      const complaintTotal = tasks.filter(t => t.source === 'complaint' && !t.completed).length;
+      const activeTotal = tasks.filter(t => !t.completed).length;
+      const manifestCompEl = document.getElementById('manifestComplaintCount');
+      const manifestTotEl = document.getElementById('manifestTotalQueue');
+      if (manifestCompEl) manifestCompEl.innerText = `${complaintTotal}`;
+      if (manifestTotEl) manifestTotEl.innerText = `${activeTotal}`;
 
       const filtered = tasks.filter(t => {
         const matchesText = t.title.toLowerCase().includes(filterText.toLowerCase()) || t.id.toLowerCase().includes(filterText.toLowerCase());
@@ -660,22 +884,22 @@
         const distKm = getDistanceKm(truckCoords, task.coords);
         const pillClass = isDone 
           ? 'bg-slate-200 text-slate-500' 
-          : 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 hover:bg-blue-700';
-        const pillText = isDone ? 'Cleared' : 'Ready';
+          : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 hover:bg-emerald-700';
+        const pillText = isDone ? t('btnCleared') : t('btnReady');
         const badgeTag = task.source === 'complaint'
-          ? `<span class="bg-amber-100 text-amber-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">CITIZEN</span>`
-          : `<span class="bg-blue-100 text-blue-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">IOT BIN</span>`;
+          ? `<span class="bg-amber-100 text-amber-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">${t('tagCitizen')}</span>`
+          : `<span class="bg-emerald-100 text-emerald-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">${t('tagBin')}</span>`;
 
         const cardHtml = `
           <div class="bg-white border border-slate-100 rounded-2xl p-3 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-2.5">
             <div onclick="focusTaskOnMap('${task.id}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
-              <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-slate-100 text-slate-400' : (task.source === 'complaint' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600')} flex flex-col items-center justify-center shrink-0 font-extrabold text-xs">
+              <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-slate-100 text-slate-400' : (task.source === 'complaint' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')} flex flex-col items-center justify-center shrink-0 font-extrabold text-xs">
                 <span>${task.source === 'complaint' && !isDone ? 'AI' : task.fillLevel + '%'}</span>
                 <span class="text-[8px] font-semibold uppercase">${task.source === 'complaint' ? 'Spot' : 'Fill'}</span>
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-extrabold text-blue-600">${task.id}</span>
+                  <span class="text-[10px] font-extrabold text-emerald-600">${task.id}</span>
                   ${badgeTag}
                 </div>
                 <h4 class="text-xs font-extrabold text-slate-800 truncate mt-0.5">${task.title}</h4>
@@ -683,7 +907,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="focusTaskOnMap('${task.id}')" title="View on Live Map" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center">
+              <button onclick="focusTaskOnMap('${task.id}')" title="View on Live Map" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center">
                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
               </button>
               <button onclick="${isDone ? `showToast('${task.id} is already cleared')` : `openProofModal('${task.id}')`}" class="${pillClass} text-[11px] font-bold px-3 py-1.5 rounded-full transition-all">
@@ -745,7 +969,7 @@
       // 1. Truck Marker
       const truckIcon = L.divIcon({
         className: 'custom-truck-icon',
-        html: `<div style="background:#2563EB;color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 4px 12px rgba(37,99,235,0.5);font-weight:800;font-size:14px;">🚚</div>`,
+        html: `<div style="background:#059669;color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 4px 12px rgba(5,150,105,0.5);font-weight:800;font-size:14px;">🚚</div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17]
       });
@@ -808,7 +1032,7 @@
 
       // Draw dashed VRP route line from Truck to Selected Task
       routePolyline = L.polyline([truckCoords, task.coords], {
-        color: '#2563EB',
+        color: '#059669',
         weight: 4,
         dashArray: '8, 8',
         opacity: 0.85
@@ -962,7 +1186,7 @@
 
           const btn = document.getElementById('submitProofBtn');
           btn.disabled = false;
-          btn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition-all cursor-pointer';
+          btn.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer';
         };
         img.src = e.target.result;
       };
@@ -1016,7 +1240,7 @@
 
     // Initialize UI & Live Firebase Sync on load
     window.addEventListener('DOMContentLoaded', () => {
-      renderTasks();
+      setLanguage(currentLang);
       initFirebaseSync();
       lucide.createIcons();
     });
