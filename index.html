@@ -195,7 +195,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span data-i18n="liveSync">Live Sync</span>
           </span>
         </div>
-        <div class="grid grid-cols-4 gap-3 text-center">
+        <div class="grid grid-cols-4 gap-2 text-center w-full">
           <button onclick="filterCategory('all')" class="flex flex-col items-center group">
             <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
               <i data-lucide="layers" class="w-5 h-5"></i>
@@ -224,8 +224,8 @@
         </div>
       </div>
 
-      <!-- Live Interactive Map Card on Home Screen (Replaces Static Banner) -->
-      <div class="rounded-3xl overflow-hidden border border-emerald-200 shadow-lg shadow-emerald-600/15 mb-5 relative bg-emerald-50">
+      <!-- Full-Width Live Interactive Map Card on Home Screen -->
+      <div class="w-full block rounded-3xl overflow-hidden border border-emerald-200 shadow-lg shadow-emerald-600/15 mb-5 relative bg-emerald-50">
         <!-- Floating Top Map Overlay Pill -->
         <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between pointer-events-none">
           <div class="bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm border border-emerald-100 flex items-center gap-1.5 pointer-events-auto">
@@ -238,7 +238,7 @@
         </div>
 
         <!-- Embedded Live Leaflet Map -->
-        <div id="homeLiveMap"></div>
+        <div id="homeLiveMap" class="w-full h-[195px]"></div>
 
         <!-- Bottom Route Telemetry Strip -->
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-white flex items-center justify-between">
@@ -252,14 +252,14 @@
         </div>
       </div>
 
-      <!-- Priority Dispatch List -->
-      <div>
+      <!-- Full-Width Priority Dispatch List -->
+      <div class="w-full block">
         <div class="flex justify-between items-center mb-3">
           <h2 data-i18n="activeHeading" class="text-sm font-extrabold text-slate-800" id="homeListHeading">Active Complaints & Bins</h2>
           <button data-i18n="viewAll" onclick="switchTab('tasks')" class="text-[11px] font-bold text-emerald-600 hover:underline">View All</button>
         </div>
 
-        <div id="taskListContainer" class="space-y-3">
+        <div id="taskListContainer" class="space-y-3 w-full">
           <!-- Task Cards injected via JS -->
         </div>
       </div>
