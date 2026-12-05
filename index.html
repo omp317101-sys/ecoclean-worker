@@ -169,9 +169,9 @@
             <button onclick="setLanguage('hi')" id="lang-hi" class="px-2 py-1 rounded-full text-emerald-700 hover:bg-emerald-100 transition-all">हिं</button>
             <button onclick="setLanguage('mr')" id="lang-mr" class="px-2 py-1 rounded-full text-emerald-700 hover:bg-emerald-100 transition-all">म</button>
           </div>
-          <button onclick="showToast(t('toastSync'))" class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 relative">
+          <button onclick="openProximityAlertsModal()" class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 relative">
             <i data-lucide="bell" class="w-4 h-4"></i>
-            <span class="absolute top-1.5 right-2 w-2 h-2 bg-amber-400 rounded-full border border-emerald-600"></span>
+            <span id="alertBellCount" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center border border-white">0</span>
           </button>
         </div>
       </div>
@@ -256,7 +256,9 @@
       <div class="w-full block">
         <div class="flex justify-between items-center mb-3">
           <h2 data-i18n="activeHeading" class="text-sm font-extrabold text-slate-800" id="homeListHeading">Active Complaints & Bins</h2>
-          <button data-i18n="viewAll" onclick="switchTab('tasks')" class="text-[11px] font-bold text-emerald-600 hover:underline">View All</button>
+          <button onclick="openProximityAlertsModal()" class="text-[11px] font-extrabold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> <span id="nearbyPillCount">0 Nearby</span>
+          </button>
         </div>
 
         <div id="taskListContainer" class="space-y-3 w-full">
@@ -382,36 +384,36 @@
 
       <div id="fullManifestList" class="space-y-3">
         <!-- Populated by JS -->
-      </div>
-    </div>
+    <!-- ================= PROXIMITY ALERTS DRAWER MODAL ================= -->
+    <div id="proximityAlertsModal" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-end">
+      <div class="bg-white w-full rounded-t-3xl p-5 max-h-[85%] flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 data-i18n="alertsTitle" class="text-sm font-extrabold text-slate-800">Nearest Waste Alerts</h3>
+              <p data-i18n="alertsSub" class="text-[10px] text-slate-500">Auto-dispatched by GPS proximity • No admin wait</p>
+            </div>
+          </div>
+          <button onclick="closeProximityAlertsModal()" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
 
-    <!-- ================= SCREEN 4: WORKER PROFILE ================= -->
-    <div id="screen-profile" class="app-scroll hidden px-5 pt-5">
-      <h2 data-i18n="profileTitle" class="text-base font-extrabold text-slate-800 text-center mb-5">Sanitation Crew Profile</h2>
+        <!-- Proximity Radius Filter -->
+        <div class="flex items-center justify-between bg-emerald-50/70 border border-emerald-100 rounded-2xl px-3 py-2 mb-3">
+          <span data-i18n="alertRadiusLabel" class="text-[10px] font-extrabold text-emerald-800 uppercase">Alert Radius:</span>
+          <div class="flex gap-1.5">
+            <button onclick="setAlertRadius(0.5)" id="rad-0.5" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-emerald-700 border border-emerald-200">500 m</button>
+            <button onclick="setAlertRadius(1.5)" id="rad-1.5" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white">1.5 km</button>
+            <button onclick="setAlertRadius(5.0)" id="rad-5" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-emerald-700 border border-emerald-200">5.0 km</button>
+          </div>
+        </div>
 
-      <div class="flex flex-col items-center bg-emerald-50/60 border border-emerald-100 rounded-3xl p-5 mb-5">
-        <div class="w-20 h-20 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shadow-md mb-3">
-          RS
-        </div>
-        <h3 class="text-base font-extrabold text-slate-800">Raju Shinde</h3>
-        <p data-i18n="driverRole" class="text-xs text-slate-500 font-medium">Senior Sanitation Driver • ID: KMC-W-104</p>
-        <div class="flex items-center gap-1 mt-2 bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full text-[11px] font-bold">
-          <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i> <span data-i18n="ratingText">4.9 Rating (142 Cleanups)</span>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 text-xs">
-        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span data-i18n="assignedVehicle" class="text-slate-500 font-semibold">Assigned Vehicle</span>
-          <span class="font-extrabold text-slate-800">MH-17-T-402 (Compactor)</span>
-        </div>
-        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span data-i18n="dutyStatus" class="text-slate-500 font-semibold">Duty Status</span>
-          <span data-i18n="onDutyActive" class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">On Duty • Active</span>
-        </div>
-        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
-          <span data-i18n="department" class="text-slate-500 font-semibold">Department</span>
-          <span data-i18n="councilName" class="font-bold text-slate-800">Kopargaon Municipal Council</span>
+        <div id="proximityAlertsList" class="space-y-2.5 overflow-y-auto flex-1 pr-0.5">
+          <!-- Nearest alerts injected by JS -->
         </div>
       </div>
     </div>
@@ -554,6 +556,12 @@
         navProfile: "Profile",
         btnReady: "Ready",
         btnCleared: "Cleared",
+        btnClaim: "Claim & Clean",
+        btnClaimedByMe: "Claimed by You",
+        alertsTitle: "Nearest Waste Alerts",
+        alertsSub: "Auto-dispatched by GPS proximity • No admin wait",
+        alertRadiusLabel: "Alert Radius:",
+        nearestBadge: "NEAREST",
         tagCitizen: "CITIZEN",
         tagBin: "IOT BIN",
         toastSync: "All telemetry sensors synced with Firebase RTDB",
@@ -614,6 +622,12 @@
         navProfile: "प्रोफ़ाइल",
         btnReady: "तैयार",
         btnCleared: "पूर्ण",
+        btnClaim: "स्वीकार करें और साफ करें",
+        btnClaimedByMe: "आपके द्वारा स्वीकृत",
+        alertsTitle: "नजदीकी कचरा अलर्ट",
+        alertsSub: "जीपीएस दूरी के अनुसार स्वतः अलर्ट • एडमिन की प्रतीक्षा नहीं",
+        alertRadiusLabel: "अलर्ट दायरा:",
+        nearestBadge: "सबसे नजदीक",
         tagCitizen: "नागरिक",
         tagBin: "स्मार्ट बिन",
         toastSync: "सभी सेंसर डेटा Firebase के साथ सिंक हो गए हैं",
@@ -674,6 +688,12 @@
         navProfile: "प्रोफाइल",
         btnReady: "तयार",
         btnCleared: "पूर्ण",
+        btnClaim: "स्वीकारा आणि स्वच्छ करा",
+        btnClaimedByMe: "तुम्ही स्वीकारले",
+        alertsTitle: "जवळचे कचरा अलर्ट",
+        alertsSub: "जीपीएस अंतरानुसार थेट अलर्ट • ॲडमिनची प्रतीक्षा नाही",
+        alertRadiusLabel: "अलर्ट क्षेत्र:",
+        nearestBadge: "सर्वात जवळ",
         tagCitizen: "नागरिक",
         tagBin: "स्मार्ट बिन",
         toastSync: "सर्व सेन्सर माहिती Firebase सोबत सिंक झाली आहे",
@@ -773,6 +793,9 @@
     let tasks = [...fallbackTasks];
     let activeModalTaskId = null;
     let capturedCompressedBase64 = null;
+    let alertRadiusKm = 1.5;
+    let alertedTaskIds = new Set();
+    const currentWorkerIdentity = "Raju Shinde (KMC-W-104)";
 
     // ================= 2. REALTIME FIREBASE LISTENERS =================
     function initFirebaseSync() {
@@ -798,6 +821,7 @@
               odour: item.geminiVerdict || 'Gemini AI Verified Waste',
               coords: [parseFloat(lat), parseFloat(lng)],
               beforeImage: item.beforeImage || '',
+              assignedWorker: item.assignedWorker || null,
               status: isResolved ? 'Cleared' : 'Ready',
               completed: isResolved
             });
@@ -820,7 +844,7 @@
             const lat = bin.lat || (Array.isArray(bin.coords) ? bin.coords[0] : 19.8905);
             const lng = bin.lng || (Array.isArray(bin.coords) ? bin.coords[1] : 74.4775);
 
-            // Show bins that need pickup (>= 50% full) or recently cleared
+            // Show bins that need pickup (>= 40% full) or recently cleared
             if (fill >= 40 || bin.recentlyCleared) {
               liveBins.push({
                 id: bin.id || key,
@@ -832,6 +856,7 @@
                 odour: `${bin.odourStatus || 'Normal'} (${bin.odourLevel || 120} PPM)`,
                 coords: [parseFloat(lat), parseFloat(lng)],
                 beforeImage: '',
+                assignedWorker: bin.assignedWorker || null,
                 status: fill < 20 ? 'Cleared' : 'Ready',
                 completed: fill < 20
               });
@@ -844,18 +869,127 @@
 
     function mergeAndRenderAllData() {
       const combined = [...liveComplaints, ...liveBins];
-      if (combined.length > 0) {
-        // Sort uncompleted tasks first, highest fill/priority at top
-        tasks = combined.sort((a, b) => (a.completed === b.completed ? b.fillLevel - a.fillLevel : a.completed ? 1 : -1));
-      } else {
-        tasks = [...fallbackTasks];
-      }
+      const baseList = combined.length > 0 ? combined : [...fallbackTasks];
 
+      // Attach live distance from worker's current GPS and sort nearest uncompleted spots first
+      tasks = baseList.map(item => ({
+        ...item,
+        distanceKm: parseFloat(getDistanceKm(truckCoords, item.coords))
+      })).sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return a.distanceKm - b.distanceKm;
+      });
+
+      evaluateProximityAlerts();
       renderTasks(document.getElementById('taskSearch').value, 'all');
       updateHomeMapMarkers();
       if (leafletMap) {
         updateMapMarkers();
       }
+    }
+
+    // ================= PROXIMITY AUTO-ALERT ENGINE (ZERO ADMIN DISPATCH) =================
+    function evaluateProximityAlerts() {
+      const nearbyUnclaimed = tasks.filter(t => !t.completed && t.distanceKm <= alertRadiusKm);
+      const bellCountEl = document.getElementById('alertBellCount');
+      const nearbyPillEl = document.getElementById('nearbyPillCount');
+
+      if (bellCountEl) bellCountEl.innerText = nearbyUnclaimed.length;
+      if (nearbyPillEl) nearbyPillEl.innerText = `${nearbyUnclaimed.length} Nearby`;
+
+      // Trigger automatic toast alert when a new waste spot enters worker's proximity radius
+      nearbyUnclaimed.forEach(spot => {
+        if (!alertedTaskIds.has(spot.id) && !spot.assignedWorker) {
+          alertedTaskIds.add(spot.id);
+          showToast(`🚨 Proximity Alert: ${spot.id} (${spot.title}) is ${spot.distanceKm} km away!`);
+        }
+      });
+
+      renderProximityAlertsList(nearbyUnclaimed);
+    }
+
+    function renderProximityAlertsList(nearbyList) {
+      const container = document.getElementById('proximityAlertsList');
+      if (!container) return;
+
+      if (nearbyList.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">No uncollected waste spots within ${alertRadiusKm} km of your GPS.</div>`;
+        return;
+      }
+
+      container.innerHTML = nearbyList.map((spot, idx) => {
+        const isClaimedByMe = spot.assignedWorker === currentWorkerIdentity;
+        const isClaimedByOther = spot.assignedWorker && !isClaimedByMe;
+        const nearestTag = idx === 0 ? `<span class="bg-red-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full animate-pulse">${t('nearestBadge')}</span>` : '';
+
+        return `
+          <div class="border ${idx === 0 ? 'border-amber-300 bg-amber-50/40' : 'border-slate-100 bg-white'} rounded-2xl p-3 flex items-center justify-between gap-2.5 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[10px] font-extrabold text-emerald-600">${spot.id}</span>
+                <span class="text-[10px] font-extrabold text-slate-700">• ${spot.distanceKm} km away</span>
+                ${nearestTag}
+              </div>
+              <h4 class="text-xs font-extrabold text-slate-800 truncate">${spot.title}</h4>
+              <p class="text-[10px] text-slate-500 truncate mt-0.5">${spot.odour}</p>
+            </div>
+            <div class="shrink-0">
+              ${isClaimedByOther
+                ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2.5 py-1.5 rounded-full">Taken</span>`
+                : `<button onclick="claimAndCleanSpot('${spot.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-3 py-2 rounded-full shadow-sm transition-all">
+                    ${isClaimedByMe ? t('btnClaimedByMe') : t('btnClaim')}
+                  </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimAndCleanSpot(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      // Worker self-claims the spot in Firebase so no admin assignment is required
+      if (task.source === 'complaint') {
+        db.ref(`complaints/${task.firebaseKey}`).update({
+          status: 'In Transit',
+          assignedWorker: currentWorkerIdentity,
+          claimedAt: Date.now()
+        }).catch(err => console.warn(err));
+      } else if (task.source === 'dustbin') {
+        db.ref(`dustbins/${task.firebaseKey}`).update({
+          assignedWorker: currentWorkerIdentity
+        }).catch(err => console.warn(err));
+      }
+
+      task.assignedWorker = currentWorkerIdentity;
+      closeProximityAlertsModal();
+      focusTaskOnMap(taskId);
+      showToast(`✓ You claimed ${task.id}! Route locked to your GPS.`);
+    }
+
+    function setAlertRadius(km) {
+      alertRadiusKm = km;
+      [0.5, 1.5, 5.0].forEach(val => {
+        const el = document.getElementById('rad-' + val);
+        if (el) {
+          el.className = val === km
+            ? 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white'
+            : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-emerald-700 border border-emerald-200';
+        }
+      });
+      evaluateProximityAlerts();
+    }
+
+    function openProximityAlertsModal() {
+      evaluateProximityAlerts();
+      document.getElementById('proximityAlertsModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProximityAlertsModal() {
+      document.getElementById('proximityAlertsModal').classList.add('hidden');
     }
 
     // ================= 3. CALCULATE HAVERSINE DISTANCE =================
@@ -894,34 +1028,34 @@
       });
 
       if (filtered.length === 0) {
-        const emptyHtml = `<div class="text-center py-6 text-xs text-slate-400 font-medium">No matching tasks found in this category.</div>`;
-        homeContainer.innerHTML = emptyHtml;
-        manifestContainer.innerHTML = emptyHtml;
-        return;
-      }
-
-      filtered.forEach(task => {
+      filtered.forEach((task, index) => {
         const isDone = task.completed;
         const distKm = getDistanceKm(truckCoords, task.coords);
+        const isNearest = !isDone && index === 0;
+        const isClaimedByMe = task.assignedWorker === currentWorkerIdentity;
         const pillClass = isDone 
           ? 'bg-slate-200 text-slate-500' 
-          : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 hover:bg-emerald-700';
-        const pillText = isDone ? t('btnCleared') : t('btnReady');
+          : (isClaimedByMe ? 'bg-amber-500 text-white shadow-sm hover:bg-amber-600' : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 hover:bg-emerald-700');
+        const pillText = isDone ? t('btnCleared') : (isClaimedByMe ? 'Clean Now' : t('btnClaim'));
         const badgeTag = task.source === 'complaint'
           ? `<span class="bg-amber-100 text-amber-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">${t('tagCitizen')}</span>`
           : `<span class="bg-emerald-100 text-emerald-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">${t('tagBin')}</span>`;
+        const nearestPill = isNearest
+          ? `<span class="bg-red-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">${t('nearestBadge')}</span>`
+          : '';
 
         const cardHtml = `
-          <div class="bg-white border border-slate-100 rounded-2xl p-3 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-2.5">
+          <div class="bg-white border ${isNearest ? 'border-amber-300' : 'border-slate-100'} rounded-2xl p-3 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-2.5">
             <div onclick="focusTaskOnMap('${task.id}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
               <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-slate-100 text-slate-400' : (task.source === 'complaint' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')} flex flex-col items-center justify-center shrink-0 font-extrabold text-xs">
                 <span>${task.source === 'complaint' && !isDone ? 'AI' : task.fillLevel + '%'}</span>
                 <span class="text-[8px] font-semibold uppercase">${task.source === 'complaint' ? 'Spot' : 'Fill'}</span>
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-extrabold text-emerald-600">${task.id}</span>
                   ${badgeTag}
+                  ${nearestPill}
                 </div>
                 <h4 class="text-xs font-extrabold text-slate-800 truncate mt-0.5">${task.title}</h4>
                 <p class="text-[10px] text-slate-400 font-medium mt-0.5 truncate">${distKm} km • ${task.odour}</p>
@@ -931,7 +1065,7 @@
               <button onclick="focusTaskOnMap('${task.id}')" title="View on Live Map" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center">
                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="${isDone ? `showToast('${task.id} is already cleared')` : `openProofModal('${task.id}')`}" class="${pillClass} text-[11px] font-bold px-3 py-1.5 rounded-full transition-all">
+              <button onclick="${isDone ? `showToast('${task.id} is already cleared')` : (isClaimedByMe ? `openProofModal('${task.id}')` : `claimAndCleanSpot('${task.id}')`)}" class="${pillClass} text-[10px] font-bold px-3 py-1.5 rounded-full transition-all">
                 ${pillText}
               </button>
             </div>
@@ -1361,6 +1495,15 @@
       setLanguage(currentLang);
       initHomeLiveMap();
       initFirebaseSync();
+
+      // Continuous live GPS tracking to detect nearest waste spots automatically
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition((pos) => {
+          truckCoords = [pos.coords.latitude, pos.coords.longitude];
+          mergeAndRenderAllData();
+        }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+      }
+
       lucide.createIcons();
     });
   </script>
