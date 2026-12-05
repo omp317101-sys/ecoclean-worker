@@ -384,6 +384,40 @@
 
       <div id="fullManifestList" class="space-y-3">
         <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 4: SANITATION WORKER PROFILE ================= -->
+    <div id="screen-profile" class="app-scroll hidden px-5 pt-5">
+      <h2 data-i18n="profileTitle" class="text-base font-extrabold text-slate-800 text-center mb-5">Sanitation Crew Profile</h2>
+
+      <div class="flex flex-col items-center bg-emerald-50/60 border border-emerald-100 rounded-3xl p-5 mb-5">
+        <div class="w-20 h-20 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shadow-md mb-3">
+          RS
+        </div>
+        <h3 class="text-base font-extrabold text-slate-800">Raju Shinde</h3>
+        <p data-i18n="driverRole" class="text-xs text-slate-500 font-medium">Senior Sanitation Driver • ID: KMC-W-104</p>
+        <div class="flex items-center gap-1 mt-2 bg-amber-50 text-amber-700 px-3 py-0.5 rounded-full text-[11px] font-bold">
+          <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> <span data-i18n="ratingText">4.9 Rating (142 Cleanups)</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+          <span data-i18n="assignedVehicle" class="text-slate-500 font-semibold">Assigned Vehicle</span>
+          <span class="font-extrabold text-slate-800">MH-17-T-402 (Compactor)</span>
+        </div>
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+          <span data-i18n="dutyStatus" class="text-slate-500 font-semibold">Duty Status</span>
+          <span data-i18n="onDutyActive" class="font-extrabold text-emerald-600">On Duty • Active</span>
+        </div>
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+          <span data-i18n="department" class="text-slate-500 font-semibold">Department</span>
+          <span class="font-extrabold text-slate-800">Solid Waste Mgmt, KMC</span>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= PROXIMITY ALERTS DRAWER MODAL ================= -->
     <div id="proximityAlertsModal" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-end">
       <div class="bg-white w-full rounded-t-3xl p-5 max-h-[85%] flex flex-col">
@@ -1028,6 +1062,11 @@
       });
 
       if (filtered.length === 0) {
+        homeContainer.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-semibold">No matching tasks found in this ward.</div>`;
+        manifestContainer.innerHTML = homeContainer.innerHTML;
+        return;
+      }
+
       filtered.forEach((task, index) => {
         const isDone = task.completed;
         const distKm = getDistanceKm(truckCoords, task.coords);
