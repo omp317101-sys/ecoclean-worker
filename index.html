@@ -109,6 +109,11 @@
     }
 
     /* Leaflet Map Container Fixes */
+    #homeLiveMap {
+      width: 100%;
+      height: 195px;
+      z-index: 10;
+    }
     #liveLeafletMap {
       width: 100%;
       height: 290px;
@@ -210,31 +215,31 @@
             </div>
             <span data-i18n="catBins" class="text-[10px] font-bold text-slate-700 leading-tight">Smart<br>Bins</span>
           </button>
-          <button onclick="switchTab('map')" class="flex flex-col items-center group">
-            <div class="w-12 h-12 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-600 flex items-center justify-center mb-1.5 transition-all shadow-sm">
-              <i data-lucide="navigation" class="w-5 h-5"></i>
-            </div>
-            <span data-i18n="catRoute" class="text-[10px] font-bold text-slate-700 leading-tight">VRP<br>Route</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Emerald Green Shift Banner -->
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-3xl p-4 text-white mb-5 relative overflow-hidden shadow-lg shadow-emerald-600/25">
-        <div class="relative z-10 w-3/5">
-          <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Truck MH-17-T-402</span>
-          <h3 data-i18n="bannerTitle" class="text-sm font-extrabold mt-1.5 leading-snug">Optimized Shift Route Ready</h3>
-          <div class="flex items-baseline gap-1.5 mt-1">
-            <span class="text-2xl font-black">38.2%</span>
-            <span data-i18n="fuelSaved" class="text-[11px] font-medium text-emerald-100">Fuel Saved</span>
+      <!-- Live Interactive Map Card on Home Screen (Replaces Static Banner) -->
+      <div class="rounded-3xl overflow-hidden border border-emerald-200 shadow-lg shadow-emerald-600/15 mb-5 relative bg-emerald-50">
+        <!-- Floating Top Map Overlay Pill -->
+        <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between pointer-events-none">
+          <div class="bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm border border-emerald-100 flex items-center gap-1.5 pointer-events-auto">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span data-i18n="liveMapTitle" class="text-[10px] font-extrabold text-slate-800">Live Collection Map</span>
           </div>
-          <button data-i18n="startRoute" onclick="switchTab('map')" class="mt-2.5 bg-white text-emerald-700 text-[11px] font-extrabold px-4 py-1.5 rounded-full shadow hover:bg-emerald-50 transition-all">
-            Start Route
+          <button onclick="switchTab('map')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1 pointer-events-auto transition-all">
+            <i data-lucide="maximize-2" class="w-3 h-3"></i> <span data-i18n="expandMap">Full Map</span>
           </button>
         </div>
-        <!-- Decorative Sanitation Truck Badge -->
-        <div class="absolute right-3 bottom-2 w-24 h-24 bg-emerald-400/30 rounded-full flex items-center justify-center">
-          <i data-lucide="truck" class="w-12 h-12 text-white"></i>
+
+        <!-- Embedded Live Leaflet Map -->
+        <div id="homeLiveMap"></div>
+
+        <!-- Bottom Route Telemetry Strip -->
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="navigation" class="w-3.5 h-3.5 text-emerald-200 shrink-0"></i>
+            <span id="homeMapNextTarget" class="text-[11px] font-bold truncate">Next: Central Market North Gate</span>
+          </div>
+          <button onclick="openExternalGoogleMaps()" class="bg-white text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 hover:bg-emerald-50 transition-all">
+            <span data-i18n="startRoute">Navigate</span>
+          </button>
         </div>
       </div>
 
@@ -498,7 +503,8 @@
         catRoute: "VRP<br>Route",
         bannerTitle: "Optimized Shift Route Ready",
         fuelSaved: "Fuel Saved",
-        startRoute: "Start Route",
+        startRoute: "Navigate",
+        expandMap: "Full Map",
         activeHeading: "Active Complaints & Bins",
         viewAll: "View All",
         liveMapTitle: "Live Collection Map",
@@ -557,7 +563,8 @@
         catRoute: "सफाई<br>रूट",
         bannerTitle: "अनुकूलित शिफ्ट रूट तैयार है",
         fuelSaved: "ईंधन की बचत",
-        startRoute: "रूट शुरू करें",
+        startRoute: "नेविगेट करें",
+        expandMap: "बड़ा नक्शा",
         activeHeading: "सक्रिय शिकायतें और डस्टबिन",
         viewAll: "सभी देखें",
         liveMapTitle: "लाइव कलेक्शन मैप",
@@ -617,6 +624,7 @@
         bannerTitle: "शिफ्टचा सर्वोत्तम मार्ग तयार",
         fuelSaved: "इंधन बचत",
         startRoute: "मार्ग सुरू करा",
+        expandMap: "पूर्ण नकाशा",
         activeHeading: "सक्रिय तक्रारी आणि कचराकुंड्या",
         viewAll: "सर्व पहा",
         liveMapTitle: "लाईव्ह कलेक्शन नकाशा",
@@ -713,6 +721,9 @@
 
     // Default Kopargaon Depot / Truck GPS Coordinates
     let truckCoords = [19.8885, 74.4765];
+    let homeMap = null;
+    let homeMarkersLayer = null;
+    let homeRoutePolyline = null;
     let leafletMap = null;
     let mapMarkersLayer = null;
     let routePolyline = null;
@@ -832,6 +843,7 @@
       }
 
       renderTasks(document.getElementById('taskSearch').value, 'all');
+      updateHomeMapMarkers();
       if (leafletMap) {
         updateMapMarkers();
       }
@@ -925,6 +937,100 @@
     }
 
     // ================= 5. REAL INTERACTIVE LEAFLET LIVE MAP =================
+    function initHomeLiveMap() {
+      if (homeMap) {
+        setTimeout(() => {
+          homeMap.invalidateSize();
+          updateHomeMapMarkers();
+        }, 120);
+        return;
+      }
+
+      homeMap = L.map('homeLiveMap', {
+        zoomControl: false
+      }).setView(truckCoords, 15);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OSM'
+      }).addTo(homeMap);
+
+      homeMarkersLayer = L.layerGroup().addTo(homeMap);
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          truckCoords = [pos.coords.latitude, pos.coords.longitude];
+          updateHomeMapMarkers();
+        }, () => {
+          updateHomeMapMarkers();
+        });
+      } else {
+        updateHomeMapMarkers();
+      }
+    }
+
+    function updateHomeMapMarkers() {
+      if (!homeMap || !homeMarkersLayer) return;
+      homeMarkersLayer.clearLayers();
+      if (homeRoutePolyline) {
+        homeMap.removeLayer(homeRoutePolyline);
+      }
+
+      const truckIcon = L.divIcon({
+        className: 'custom-truck-icon',
+        html: `<div style="background:#059669;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid white;box-shadow:0 4px 10px rgba(5,150,105,0.5);font-size:13px;">🚚</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+      L.marker(truckCoords, { icon: truckIcon }).addTo(homeMarkersLayer);
+
+      const activeTasks = tasks.filter(t => !t.completed);
+      const boundsPoints = [truckCoords];
+
+      activeTasks.forEach((task) => {
+        boundsPoints.push(task.coords);
+        const isComplaint = task.source === 'complaint';
+        const markerBg = isComplaint ? '#F59E0B' : '#EF4444';
+        const markerEmoji = isComplaint ? '📸' : '🗑️';
+
+        const pinIcon = L.divIcon({
+          className: 'custom-pin-icon',
+          html: `<div class="pulse-marker" style="background:${markerBg};color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.3);font-size:12px;">${markerEmoji}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const marker = L.marker(task.coords, { icon: pinIcon }).addTo(homeMarkersLayer);
+        marker.on('click', () => {
+          selectedMapTask = task;
+          updateHomeMapMarkers();
+          if (leafletMap) selectTargetOnMap(task, false);
+        });
+      });
+
+      if (!selectedMapTask || selectedMapTask.completed) {
+        selectedMapTask = activeTasks.length > 0 ? activeTasks[0] : null;
+      }
+
+      const nextLabel = document.getElementById('homeMapNextTarget');
+      if (selectedMapTask) {
+        const distKm = getDistanceKm(truckCoords, selectedMapTask.coords);
+        if (nextLabel) nextLabel.innerText = `${selectedMapTask.id}: ${selectedMapTask.title} (${distKm} km)`;
+        homeRoutePolyline = L.polyline([truckCoords, selectedMapTask.coords], {
+          color: '#059669',
+          weight: 3.5,
+          dashArray: '6, 6',
+          opacity: 0.9
+        }).addTo(homeMap);
+      } else {
+        if (nextLabel) nextLabel.innerText = 'All Shift Tasks Completed!';
+      }
+
+      if (boundsPoints.length > 1) {
+        homeMap.fitBounds(L.latLngBounds(boundsPoints), { padding: [28, 28] });
+      }
+    }
+
     function initLeafletMap() {
       if (leafletMap) {
         setTimeout(() => {
@@ -1092,7 +1198,9 @@
 
       const activeScreen = document.getElementById('screen-' + tabName);
       activeScreen.classList.remove('hidden');
-      if (tabName === 'map') {
+      if (tabName === 'home') {
+        initHomeLiveMap();
+      } else if (tabName === 'map') {
         activeScreen.classList.add('flex');
         initLeafletMap();
       }
@@ -1225,6 +1333,7 @@
 
       closeProofModal();
       renderTasks();
+      updateHomeMapMarkers();
       if (leafletMap) updateMapMarkers();
       showToast(`✓ ${task.id} marked Cleared & synced to Firebase!`);
     }
@@ -1241,6 +1350,7 @@
     // Initialize UI & Live Firebase Sync on load
     window.addEventListener('DOMContentLoaded', () => {
       setLanguage(currentLang);
+      initHomeLiveMap();
       initFirebaseSync();
       lucide.createIcons();
     });
